@@ -8,33 +8,30 @@
 ;
 ; General steps to use this program under eSEAC:
 ;
-;  1. Start eSEAC.
-;  2. Click the bottom tab labeled "eSEAC Code, Cartridge, and Tape library."
-;  3. Expand the 4-address programs node, and select "Russell Kirsch's AI Program."
-;  4. At the bottom of the emulator screen, click Load to load the program into the 
-;     virtual mag wire reader.
-;  5. Click the bottom tab labeled "Main" to return the main control panel.
-;  6. Put the AUTOMONITOR switch in the ON position.
-;  7. Put the COLUMNS switch in the 3 position.
-;  8. Put the INPUT UNIT switch in the IN position.
-;  9. Switch the RUN/HALT switch to the RUN position.
-; 10. Click the START button. The program will start executing. The first thing it does
+;  1. Click Load to load the program into the virtual mag wire reader.
+;  2. Press CONTROL CLEAR, then MEMORY CLEAR.
+;  3. Put the INPUT UNIT switch in the IN position.
+;  4. Put the HALT PHASE switch in the BREAKPOINT position.
+;  5. Flip the RUN-HALT switch to RUN.
+;  6. To print every step, put the COLUMNS switch in the 3 position and the AUTOMONITOR
+;     switch in the BREAKPOINT position. To play without that, leave them alone.
+;  7. Click the START button. The program will start executing. The first thing it does
 ;     is read 8 words from the mag wire tape into memory starting at cell 000. It then
 ;     begins executing those 8 words starting at cell 000. Those 8 words consist of 
 ;     of a read loop which reads the remaining words from mag wire tape to the program's
 ;     location starting at cell 208. After the loading is done, the program will halt
 ;     after executing the instruction in cell 003.
-; 11. Click the PRINTER RESET button to reset the printer to a new line. This allows 
+;  8. With AUTOMONITOR on, click the PRINTER RESET button to reset the printer to a new line. This allows 
 ;     AUTOMONITOR to continue outputting Program Counter, Instruction, Gamma in 3
 ;     uniform columns.
-; 12. Click the START button. The program will resume execution where it left off. The
+;  9. Click the START button. The program will resume execution where it left off. The
 ;     instruction at 003 where it halted will jump to cell 208 which begins a program
 ;     checksum loop, which will add all of the instructions together, producing a single
 ;     word value which is output at cell 20C, and then execution halts again. This was 
 ;     likely a step taken by Russell Kirsch to verify the memory was not corrupt which 
 ;     could occur, for example, if the mercury memory was either too hot or cold. If the
 ;     checksum is as expected, one could continue by pressing start.
-; 13. Click the START button. THe program will resume execution, this time it will call
+; 10. Click the START button. THe program will resume execution, this time it will call
 ;     for 8 words of operator input from the eSEAC keyboard. These 8 words get written starting
 ;     at cell 2C0 through to cell 2C7, and they represent parameters to the program which
 ;     affect AI. The 8 words you must enter are as follows:

@@ -1,7 +1,7 @@
 /**
  * Run a program without a control panel:
  *
- *     npm start -- programs/triangular-numbers.txt
+ *     npm run program -- programs/triangular-numbers.txt
  */
 
 import { readFileSync } from "node:fs";

@@ -133,7 +133,7 @@ test("HALT PHASE decides which instructions halt the machine", () => {
     }
 });
 
-test("operation 6 files both address counters, as on the 1956 printout", () => {
+test("operation 6 files its own address and the last one's, as on the 1956 printout", () => {
     const seac = new Seac();
     seac.manual.runHalt = "RUN";
     const put = (cell: number, word: Word) => seac.bus.writeMemory(cell, word, "test");

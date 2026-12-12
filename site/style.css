@@ -1,0 +1,301 @@
+:root {
+    color-scheme: light;
+    --ink: #23262b;
+    --line: #b9b6ab;
+    --paint: #e9e7df;
+    --room: #5d6866;
+    --paper: #fbf6e6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    max-width: 1800px;
+    padding: 1rem;
+    background: var(--room);
+    color: var(--ink);
+    font:
+        16px/1.45 system-ui,
+        sans-serif;
+}
+
+header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    align-items: baseline;
+    color: #fff;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+header p {
+    flex: 1 1 20rem;
+    margin: 0.3rem 0 0.8rem;
+}
+
+h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.1rem;
+}
+
+/* ---- Where things go ---- */
+
+main {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 0.6rem;
+}
+
+/* On a wide screen, the teletype and the library go beside the panel. */
+@media (min-width: 1340px) {
+    main {
+        grid-template-columns: minmax(900px, 1fr) minmax(24rem, 30rem);
+        grid-template-rows: auto auto auto 1fr;
+    }
+
+    #first {
+        grid-column: 1 / -1;
+    }
+
+    .columns {
+        grid-row: 2 / 5;
+        grid-column: 2;
+        align-content: start;
+    }
+
+    #activity {
+        align-self: start;
+    }
+}
+
+/* ---- The first program ---- */
+
+#first {
+    padding: 0.6rem 0.9rem;
+}
+
+#first h2 {
+    margin: 0;
+}
+
+#first ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.2rem;
+    margin: 0.2rem 0;
+    padding-left: 1.2rem;
+}
+
+#first p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* ---- The control panel ---- */
+
+/* On a small screen, the panel keeps a usable size and scrolls sideways. */
+#console {
+    overflow-x: auto;
+}
+
+#panel {
+    display: block;
+    width: 100%;
+    min-width: 900px;
+    max-height: max(500px, 62vh);
+    background: var(--paint);
+    border: 1px solid #8d8b82;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+    font-family: "Arial Narrow", Arial, sans-serif;
+    user-select: none;
+}
+
+#panel text {
+    fill: var(--ink);
+    font-size: 11px;
+    text-anchor: middle;
+}
+
+#panel .title {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#panel .name {
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+#panel .subname {
+    font-size: 13px;
+}
+
+#panel .right {
+    text-anchor: start;
+}
+
+#panel .left {
+    text-anchor: end;
+}
+
+#panel .tick {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+}
+
+#panel .target {
+    fill: transparent;
+}
+
+#panel .control {
+    cursor: pointer;
+    outline: none;
+}
+
+#panel .position:hover {
+    text-decoration: underline;
+}
+
+#panel .control:focus-visible image {
+    filter: drop-shadow(0 0 3px #0a63d6) drop-shadow(0 0 3px #0a63d6);
+}
+
+#panel .button:active .up {
+    visibility: hidden;
+}
+
+/* ---- Below the panel ---- */
+
+.notes {
+    padding: 0.5rem 0.8rem;
+    background: #1f2524;
+    border-radius: 6px;
+    color: #d9f2ea;
+}
+
+.notes p {
+    margin: 0;
+    min-height: 1.45em;
+}
+
+#status {
+    font-weight: 600;
+}
+
+/* Two lines, so that the page does not jump as the text changes. */
+#about {
+    min-height: 2.9em;
+}
+
+section {
+    min-width: 0;
+    padding: 0.9rem;
+    background: #f4f3ee;
+    border-radius: 6px;
+}
+
+section p {
+    margin: 0.5rem 0;
+}
+
+code,
+pre,
+textarea,
+input[name="word"],
+.transfers {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+}
+
+button,
+select,
+input {
+    max-width: 100%;
+    font-size: 0.95rem;
+}
+
+.phases {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style-position: inside;
+}
+
+.phases li {
+    padding: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.phases .now {
+    background: #16428f;
+    border-color: #16428f;
+    color: #fff;
+}
+
+.meaning {
+    min-height: 2.9em;
+}
+
+.transfers {
+    min-height: 5.8em;
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+fieldset {
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+fieldset label {
+    margin-right: 0.8rem;
+    white-space: nowrap;
+}
+
+.paper {
+    height: 16rem;
+    margin: 0 0 0.6rem;
+    padding: 0.6rem;
+    overflow: auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.problem {
+    color: #a02318;
+}
+
+.problem:empty,
+.result:empty {
+    display: none;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    height: 14rem;
+    margin: 0.6rem 0;
+    white-space: pre;
+}

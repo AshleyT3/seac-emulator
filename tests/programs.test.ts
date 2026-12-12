@@ -36,7 +36,10 @@ function startKirschProgram(): Seac {
 
 test("Kirsch's program loads, and its sum matches the 2008 applet", () => {
     const seac = startKirschProgram();
-    assert.deepEqual(seac.inputOutput.teletype.paper, ["00301018020 ", "9E4159A7CDE "]);
+    assert.deepEqual(seac.inputOutput.teletype.paper.slice(0, 2), [
+        "00301018020 ",
+        "9E4159A7CDE ",
+    ]);
     assert.equal(seac.bus.waiting, true);
 });
 

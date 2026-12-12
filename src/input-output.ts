@@ -24,6 +24,9 @@ export interface Device {
 export type UnitName =
     "TEL" | "IN" | "OUT" | "PP1" | "PP2" | "PP3" | "PP4" | "H" | "I" | "J";
 
+/** What the INPUT UNIT and OUTPUT UNIT switches can be set to. */
+export type UnitSwitch = UnitName | "OFF";
+
 /** Each number has exactly two of its five binary digits set to 1. */
 const UNIT_NUMBERS: ReadonlyMap<number, UnitName> = new Map([
     [0x03, "TEL"],
@@ -42,8 +45,8 @@ export class InputOutput implements Unit {
     readonly name = "input-output";
 
     // Switches on the control panel.
-    inputUnit: UnitName = "IN";
-    outputUnit: UnitName = "TEL";
+    inputUnit: UnitSwitch = "IN";
+    outputUnit: UnitSwitch = "TEL";
 
     readonly teletype = new Teletype();
 
@@ -53,6 +56,9 @@ export class InputOutput implements Unit {
 
     constructor(bus: Bus) {
         this.#bus = bus;
+        bus.connectPrinter((word) =>
+            this.#selectedDevice(this.outputUnit)?.write(word),
+        );
 
         for (const name of UNIT_NUMBERS.values()) {
             this.#devices.set(
@@ -85,9 +91,7 @@ export class InputOutput implements Unit {
                 break;
 
             case Operation.Reverse:
-                this.#deviceFor(this.inputUnit).reverse(
-                    this.#bus.instruction.wordCount,
-                );
+                this.#deviceFor(this.inputUnit)?.reverse(this.#wordCount);
                 break;
         }
     }
@@ -98,21 +102,18 @@ export class InputOutput implements Unit {
      */
     #input(): void {
         const device = this.#deviceFor(this.inputUnit);
-        const { gamma, wordCount } = this.#bus.instruction;
+        const { gamma } = this.#bus.instruction;
         this.#requireStartOfTank();
 
-        while (this.#wordsMoved < wordCount) {
-            const word = device.read();
+        while (this.#wordsMoved < this.#wordCount) {
+            const word = device?.read();
             if (word === undefined) {
-                this.#bus.waiting = true;
-                this.#bus.announce({
-                    kind: "waiting",
-                    unit: device.name,
-                    direction: "input",
-                });
+                this.#wait(device, "input");
                 return;
             }
-            this.#bus.writeMemory(gamma + this.#wordsMoved, word, device.name);
+            // While inserting, every word goes to the same cell.
+            const offset = this.#bus.inserting ? 0 : this.#wordsMoved;
+            this.#bus.writeMemory(gamma + offset, word, device!.name);
             this.#wordsMoved++;
         }
     }
@@ -120,35 +121,62 @@ export class InputOutput implements Unit {
     /** Write words out from memory, starting at gamma. */
     #output(): void {
         const device = this.#deviceFor(this.outputUnit);
-        const { gamma, wordCount } = this.#bus.instruction;
+        const { gamma } = this.#bus.instruction;
         this.#requireStartOfTank();
 
-        for (let i = 0; i < wordCount; i++) {
+        if (device === undefined) {
+            this.#wait(device, "output");
+            return;
+        }
+        for (let i = 0; i < this.#wordCount; i++) {
             device.write(this.#bus.readMemory(gamma + i, device.name));
         }
     }
 
-    #deviceFor(switchSetting: UnitName): Device {
-        const number = this.#bus.instruction.unitNumber;
-        const name = number === 0 ? switchSetting : UNIT_NUMBERS.get(number);
-        const device = name === undefined ? undefined : this.#devices.get(name);
+    #wait(device: Device | undefined, direction: "input" | "output"): void {
+        this.#bus.waiting = true;
+        this.#bus.announce({ kind: "waiting", unit: device?.name ?? "OFF", direction });
+    }
 
-        if (device === undefined) {
+    /**
+     * One word if beta is odd. Otherwise eight, unless the operator has set WORD BLOCK
+     * to SINGLE or is inserting a word.
+     */
+    get #wordCount(): 1 | 8 {
+        if (this.#bus.instruction.wordCount === 1 || this.#bus.wordBlock === "SINGLE") {
+            return 1;
+        }
+        return this.#bus.inserting && this.#bus.wordBlock !== "EIGHT" ? 1 : 8;
+    }
+
+    /** The unit for this instruction, or undefined if the switch is OFF. */
+    #deviceFor(switchSetting: UnitSwitch): Device | undefined {
+        const number = this.#bus.instruction.unitNumber;
+        if (number === 0) {
+            return this.#selectedDevice(switchSetting);
+        }
+
+        const name = UNIT_NUMBERS.get(number);
+        if (name === undefined) {
             throw new NotEmulated(
                 `There is no input-output unit number ${number.toString(16)}`,
             );
         }
-        return device;
+        return this.#devices.get(name);
+    }
+
+    #selectedDevice(switchSetting: UnitSwitch): Device | undefined {
+        return switchSetting === "OFF" ? undefined : this.#devices.get(switchSetting);
     }
 
     /**
      * Eight words must start at the beginning of a tank: a cell number that is a
-     * multiple of 8. The manual does not say what SEAC did otherwise.
+     * multiple of 8. The manuals do not say what SEAC did otherwise.
      */
     #requireStartOfTank(): void {
-        const { gamma, wordCount } = this.#bus.instruction;
+        const { gamma } = this.#bus.instruction;
 
-        if (wordCount === 8 && gamma % 8 !== 0) {
+        if (this.#wordCount === 8 && gamma % 8 !== 0) {
             throw new NotEmulated(
                 `Eight words cannot start at cell ${gamma.toString(16)}: not a multiple of 8`,
             );

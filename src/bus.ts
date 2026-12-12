@@ -40,8 +40,11 @@ export interface Memory {
 export type BusEvent =
     | { kind: "phase"; phase: Phase }
     | { kind: "transfer"; from: string; to: string; cell: number; word: Word }
-    | { kind: "waiting"; unit: string; direction: "input" }
+    | { kind: "waiting"; unit: string; direction: "input" | "output" }
     | { kind: "halt"; reason: string };
+
+export type MemorySwitch = "NORMAL" | "ACOUSTIC" | "ELECTROSTATIC";
+export type WordBlock = "NORMAL" | "SINGLE" | "EIGHT";
 
 export type BusWatcher = (event: BusEvent) => void;
 
@@ -63,9 +66,21 @@ export class Bus {
     /** Set by the input-output section: the phase cannot finish yet. */
     waiting: boolean = false;
 
+    /** Set by the control unit: the INSTRUCTION switch is inserting one word. */
+    inserting: boolean = false;
+
+    // ---- Switches on the control panel that more than one part looks at. ----
+
+    /** Use only one memory. Cells in the other half are moved into that one. */
+    memorySwitch: MemorySwitch = "NORMAL";
+
+    /** Move one word or eight, whatever the instruction says. */
+    wordBlock: WordBlock = "NORMAL";
+
     #units: Unit[] = [];
     #memories: Memory[] = [];
     #watchers: BusWatcher[] = [];
+    #printer: ((word: Word) => void) | undefined;
 
     connect(...units: Unit[]): void {
         this.#units.push(...units);
@@ -73,6 +88,16 @@ export class Bus {
 
     connectMemory(...memories: Memory[]): void {
         this.#memories.push(...memories);
+    }
+
+    /** Say where words printed by manual control and the automonitor go. */
+    connectPrinter(printer: (word: Word) => void): void {
+        this.#printer = printer;
+    }
+
+    /** Print a word that no instruction asked for. */
+    print(word: Word): void {
+        this.#printer?.(word);
     }
 
     watch(watcher: BusWatcher): void {
@@ -100,8 +125,8 @@ export class Bus {
 
     /** Carry a word from memory to one of the parts. */
     readMemory(cell: number, to: string): Word {
-        const memory = this.#memoryFor(cell);
-        const word = memory.read(cell);
+        const { memory, actualCell } = this.#locate(cell);
+        const word = memory.read(actualCell);
 
         this.announce({ kind: "transfer", from: memory.name, to, cell, word });
         return word;
@@ -109,28 +134,45 @@ export class Bus {
 
     /** Carry a word from one of the parts to memory. */
     writeMemory(cell: number, word: Word, from: string): void {
-        const memory = this.#memoryFor(cell);
+        const { memory, actualCell } = this.#locate(cell);
 
-        memory.write(cell, word);
+        memory.write(actualCell, word);
         this.announce({ kind: "transfer", from, to: memory.name, cell, word });
     }
 
     /** Look at a cell without SEAC taking part. For displays and tests. */
     peek(cell: number): Word {
-        return this.#memoryFor(cell).read(cell);
+        const { memory, actualCell } = this.#locate(cell);
+        return memory.read(actualCell);
     }
 
+    /** Clear the memory chosen by the MEMORY switch, or both on NORMAL. */
     clearMemory(): void {
         for (const memory of this.#memories) {
-            memory.clear();
+            if (this.memorySwitch === "NORMAL" || memory.holds(this.#actualCell(0))) {
+                memory.clear();
+            }
         }
     }
 
-    #memoryFor(cell: number): Memory {
-        const memory = this.#memories.find((candidate) => candidate.holds(cell));
+    #actualCell(cell: number): number {
+        switch (this.memorySwitch) {
+            case "NORMAL":
+                return cell;
+            case "ACOUSTIC":
+                return cell % 0x200;
+            case "ELECTROSTATIC":
+                return (cell % 0x200) + 0x200;
+        }
+    }
+
+    #locate(cell: number): { memory: Memory; actualCell: number } {
+        const actualCell = this.#actualCell(cell);
+        const memory = this.#memories.find((candidate) => candidate.holds(actualCell));
+
         if (memory === undefined) {
             throw new NotEmulated(`There is no memory cell ${cell.toString(16)}`);
         }
-        return memory;
+        return { memory, actualCell };
     }
 }

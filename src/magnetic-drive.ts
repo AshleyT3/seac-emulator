@@ -27,6 +27,11 @@ export class MagneticDrive implements Device {
         return this.#words;
     }
 
+    /** How many words from the beginning the wire is now. */
+    get position(): number {
+        return this.#position;
+    }
+
     read(): Word | undefined {
         if (this.#position >= this.#words.length) {
             return undefined;

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>eSEAC: run a 1950 computer</title>
+        <link rel="icon" href="images/lamp-on.gif" />
+        <link rel="stylesheet" href="style.css" />
+        <script type="module" src="page/main.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>eSEAC</h1>
+            <p>
+                SEAC, the Standards Eastern Automatic Computer, ran from 1950 to 1964.
+                This is its control panel, and the switches work. A few are for SEAC's
+                three-address mode, which is not built yet.
+            </p>
+        </header>
+
+        <main>
+            <section id="first">
+                <h2>Run your first program</h2>
+                <ol>
+                    <li>
+                        In the program library, press <b>Load</b> for Triangular
+                        Numbers.
+                    </li>
+                    <li>
+                        On the panel, press <b>CONTROL CLEAR</b>, then
+                        <b>MEMORY CLEAR</b>.
+                    </li>
+                    <li>Flip the toggle switch from HALT to <b>RUN</b>.</li>
+                    <li>Press <b>START</b>.</li>
+                </ol>
+                <p>
+                    The teletype prints 1, then 1 + 2, then 1 + 2 + 3, and so on: 100
+                    numbers, all in hexadecimal. To run it again, start from step 1.
+                </p>
+            </section>
+
+            <div id="console">
+                <svg
+                    id="panel"
+                    viewBox="0 0 1180 566"
+                    role="group"
+                    aria-label="SEAC control panel"
+                ></svg>
+            </div>
+
+            <div class="notes">
+                <p id="status" role="status"></p>
+                <p id="about">
+                    Point at a switch or lamp to see what it does. Click a label to turn
+                    a knob to it.
+                </p>
+            </div>
+
+            <div class="columns">
+                <section id="teletype">
+                    <h2>Teletype</h2>
+                    <pre class="paper" tabindex="0" aria-label="Printed paper"></pre>
+                    <form>
+                        <label>
+                            Keyboard
+                            <input
+                                name="word"
+                                autocomplete="off"
+                                spellcheck="false"
+                                maxlength="13"
+                            />
+                        </label>
+                        <button>Enter</button>
+                        <button type="button" class="tear">Tear off paper</button>
+                    </form>
+                    <p class="problem" role="alert"></p>
+                    <label>
+                        <input type="checkbox" name="letters" checked />
+                        Print D and F as letters. SEAC printed a period and a space.
+                    </label>
+                </section>
+
+                <section id="library">
+                    <h2>Program library</h2>
+                    <label
+                        >Program
+                        <select name="program"></select
+                    ></label>
+                    <textarea
+                        spellcheck="false"
+                        aria-label="The program, which you can change"
+                    ></textarea>
+                    <div>
+                        <label>
+                            Load onto
+                            <select name="unit">
+                                <option value="IN">IN, a magnetic wire</option>
+                                <option value="TEL">TEL, a paper tape</option>
+                            </select>
+                        </label>
+                        <button class="load">Load</button>
+                    </div>
+                    <p class="result" role="status"></p>
+                </section>
+            </div>
+
+            <section id="activity">
+                <h2>What SEAC is doing</h2>
+                <ol class="phases">
+                    <li>Get the instruction</li>
+                    <li>Get beta</li>
+                    <li>Get alpha and compute</li>
+                    <li>Store the result</li>
+                </ol>
+                <p>
+                    Instruction <code class="word"></code> from cell
+                    <b class="cell"></b>
+                </p>
+                <p class="meaning"></p>
+                <ul class="transfers" aria-label="Words moved most recently"></ul>
+                <fieldset>
+                    <legend>Speed</legend>
+                    <label>
+                        <input type="radio" name="speed" value="slow" />
+                        Slow enough to watch
+                    </label>
+                    <label>
+                        <input type="radio" name="speed" value="real" checked />
+                        As fast as SEAC
+                    </label>
+                    <label>
+                        <input type="radio" name="speed" value="fast" />
+                        Much faster
+                    </label>
+                </fieldset>
+            </section>
+        </main>
+    </body>
+</html>
