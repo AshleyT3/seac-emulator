@@ -1,0 +1,24 @@
+000: 000 000 008 001 READIN      ; read first tank which contains all reads.
+001: 000 000 010 008 READIN      ; read second tank to 10, jump to 8 to start. 
+002: 000 000 000 000 0           ; buffering, not relevant. 
+003: 000 000 000 000 0           ; buffering, not relevant. 
+004: 000 000 000 000 0           ; buffering, not relevant. 
+005: 000 000 000 000 0           ; buffering, not relevant. 
+006: 000 000 000 000 0           ; buffering, not relevant. 
+007: 000 000 000 000 0           ; buffering, not relevant. 
+008: 000 001 010 009 OUTPUT      ; Read out 1..N
+009: 00F 00D 00A 00C COMPAREABS  ; N<100 yes-->00A, no-->00C
+00A: 00F 00E 00F 00B ADD         ; N=N+1
+00B: 0400F 04008 5               ; 1..N+(N+1)=1..N+1  ... 010 00F 010 008 5
+00C: 000 000 000 000 CMPALG HALT ; Halt
+00D: 00000 000064 +              ; Constant 100*2^-42
+00E: 00000 000001 +              ; Constant 1*2^-42
+00F: 00000 000001 +              ; N, initial value 1*2^-42
+010: 00000 000001 +              ; 1..N
+011: 000 000 000 000 0           ; buffering, not relevant. 
+012: 000 000 000 000 0           ; buffering, not relevant. 
+013: 000 000 000 000 0           ; buffering, not relevant. 
+014: 000 000 000 000 0           ; buffering, not relevant. 
+015: 000 000 000 000 0           ; buffering, not relevant. 
+016: 000 000 000 000 0           ; buffering, not relevant. 
+017: 000 000 000 000 0           ; buffering, not relevant. 

@@ -1,0 +1,287 @@
+;
+; SEAC AI Program by Russell Kirsch, National Bureau of Standards, May 1956
+;
+; Transcribed into this eSEAC format from Russell Kirsch's original SEAC coding sheets and notes.
+; This is a 1st draft, and for the sake of expediency in testing the program, some of the comments
+; are likely not correct. The goal is eventually take a second pass toward interpreting 
+; Russell Kirsch's comments after getting the program operating. 
+;
+; General steps to use this program under eSEAC:
+;
+;  1. Start eSEAC.
+;  2. Click the bottom tab labeled "eSEAC Code, Cartridge, and Tape library."
+;  3. Expand the 4-address programs node, and select "Russell Kirsch's AI Program."
+;  4. At the bottom of the emulator screen, click Load to load the program into the 
+;     virtual mag wire reader.
+;  5. Click the bottom tab labeled "Main" to return the main control panel.
+;  6. Put the AUTOMONITOR switch in the ON position.
+;  7. Put the COLUMNS switch in the 3 position.
+;  8. Put the INPUT UNIT switch in the IN position.
+;  9. Switch the RUN/HALT switch to the RUN position.
+; 10. Click the START button. The program will start executing. The first thing it does
+;     is read 8 words from the mag wire tape into memory starting at cell 000. It then
+;     begins executing those 8 words starting at cell 000. Those 8 words consist of 
+;     of a read loop which reads the remaining words from mag wire tape to the program's
+;     location starting at cell 208. After the loading is done, the program will halt
+;     after executing the instruction in cell 003.
+; 11. Click the PRINTER RESET button to reset the printer to a new line. This allows 
+;     AUTOMONITOR to continue outputting Program Counter, Instruction, Gamma in 3
+;     uniform columns.
+; 12. Click the START button. The program will resume execution where it left off. The
+;     instruction at 003 where it halted will jump to cell 208 which begins a program
+;     checksum loop, which will add all of the instructions together, producing a single
+;     word value which is output at cell 20C, and then execution halts again. This was 
+;     likely a step taken by Russell Kirsch to verify the memory was not corrupt which 
+;     could occur, for example, if the mercury memory was either too hot or cold. If the
+;     checksum is as expected, one could continue by pressing start.
+; 13. Click the START button. THe program will resume execution, this time it will call
+;     for 8 words of operator input from the eSEAC keyboard. These 8 words get written starting
+;     at cell 2C0 through to cell 2C7, and they represent parameters to the program which
+;     affect AI. The 8 words you must enter are as follows:
+;
+;         1. Length of game entered in BCD (i.e., 25<ENTER> for 25 decimal, which gets converted
+;            to 19 hex by this program).
+;         2. Random 11 digit hex value for seeding first 10 SEAC answers. 
+;         3. 5^7x2^-42 prod for starting random ... (i.e., 0B1A2BC2EC5). 
+;         4. Frequency of boxscore (i.e., 20<ENTER> for 20 decimal, which gets converted
+;            to 14 hex by this program).
+;         5. Flag. Set this to non-zero (i.e., 1<ENTER>) for now.
+;         6. Length of sequence given as a bitmask (i.e., F<ENTER> for 1111, 4 bit sequence).
+;         7. Value to be determined. Enter 20000000000<ENTER> for 0.5 for now.
+;         8. Enter 0<ENTER>. This is padding because it completes a SEAC 8 word read from the keyboard.
+;
+;
+000,L0:005 00 820 01 0 ;Read in 8 words from medium 5 to starting cell 208 (Read in)
+001,L1:000 06 000 02 5 ;Add 8 to gamma of cell 200 for next read in (Read in)
+002,L2:000 07 000 03 D ;If cell 200 is still less than 00500B00000, goto 200 for next read in (Read in)
+003,L3:L5 L5 L1 L4 3 ; Added code: Move [005] to [001]. It is an instruction which READINs to [006]. 
+004,L4:003 01 016 08 F- ; Used to be at cell 003. Move down one for added move to prep for manual oper READIN. Output cell 205 to medium 3, halt, on run goto 208 (Print Stand e)
+005,L5:003 01 L6 L2 0 ; This is a READIN single word to [006] which is moved into [001], so when code calls [001], it reads operresp into 006
+006,L6:000 00 020 00 0 ;constant 00000020000 to add to cell 200 as part of read-in loop above (Read in add K)
+007,L7:005 00 b00 00 0 ;constant 00500B00000 for read-in loop compare above. (Read in compare K)
+208,L8:000 00 t1 L9 2 ; (Clear t1)
+209,L9:L8 t1 t1 L10 5 ; (Add to e cell)
+20A,L10:L9 K2 L9 L11 5 ; (Change e order)
+20B,L11:L9 K1 L9 L12 D ; (Is e done?)
+20C,L12:003 01 t1 L13 F- ; (Print e)
+20D,L13:K3 K3 L9 L14 3 ; (Restore e order)
+20E,L14:003 00 Q1 L15 0 ; (Read in data)
+20F,L15:K4 Q2 t2 L16 3 ; (? Something store my first response)
+210,L16:000 00 c00 L17 2 ; (Clear cell in mem)
+211,L17:L16 K5 L16 L18 5 ; (Change cell L16)
+212,L18:L16 K6 L16 L19 D ; (Is mem cleared?)
+213,L19:K7 K7 L16 L20 3- ; (Restore L16)
+214,L20:000 00 t4 L21 2 ; (Clear main tally)
+215,L21:000 00 t5 L22 2 ; (Clear my win tally)
+216,L22:K15 K15 t8 L23 3 ; (exit for Q1 convers. ?)
+217,L23:Q1 Q1 t9 L33 3 ; (Put Q1 into operand ???)
+218,L24:K8 K8 008 L25 3 ; (Setup entrance)
+219,L25:t2 t2 01c 01 3- ; (Send ans & EXIT)
+21A,L26:018 K4 t3 L27 3 ; (Main entrance store or?)
+21B,L27:t4 K4 t4 L28 5 ; (Main tally)
+21C,L28:t2 t3 L31 L29 D ; (Compare my ? With O.R?)
+21D,L29:t3 t2 L31 L30 D ;
+21E,L30:t5 K4 t5 L31 5 ; (Tally for win)
+21F,L31:t4 t5 t6 L32 4 ; (Main tally, win tally)
+220,L32:t5 t6 t7 L67 4 ; (Find diff of score (scoring))
+221,L33:000 00 t10 L34 2 ; (Clear ans cell. Entrance)
+222,L34:k4 k11 t12 L35 5 ; (2-42 ---> t12)
+223,L35:t9 K10 t11 L36 3 ; (ci ---> t11)
+224,L36:t11 t12 t13 L37 A ; (ci 10i * 2-42 ---> t13)
+225,L37:t10 t13 t10 L38 5 ; (add to ans cell)
+226,L38:t9 k12 t9 L39 8 ; (Shift operand to right)
+227,L39:k11 t9 L40 L41 D ; (is operand all used?)
+228,L40:t12 k9 t12 L35 A ; (10i+1 * ---> t12)
+229,L41:t10 k11 t9 t8 5 ; (ans in t9 --> t8 EXIT)
+22A,L42:000 00 t12 L43 2 ; (Clear ans cell. Entrance)
+22B,L43:k11 k13 t13 L44 5 ; (1 ---> t13)
+22C,L44:t9 k14 t11 L45 8 ; (Nc + 1 * 2-42 ---> t11)
+22D,L45:k9 t11 t10 L46 A ; (10*t11 --->t10)
+22E,L46:t9 t10 t10 L47 4 ; ((Ni - 10*Ni + 1) * 2-42 = ci*2-42)
+22F,L47:t13 t10 t10 L48 B ; (ci / 2-4i*2-42 ---> t10)
+230,L48:t12 t10 t12 L49 5 ; (Partial answers)
+231,L49:t11 k11 t9 L50 5 ; (ni+1 * 2-42 ---> t9)
+232,L50:k11 t9 L51 L52 D ; (<something> complete?)
+233,L51:t13 k12 t13 L44 8 ; (2-4(i+1) ---> t13)
+234,L52:t12 k11 t9 t8 5 ; (answer ---> t9 EXIT)
+235,L53:k16 k16 t8 L54 3 ; (exit Q4 ….)
+236,L54:Q4 Q4 t9 L33 3 ; (Q4 ---> operand)
+237,L55:000 00 t18 L56 2 ; (Clear history cell)
+238,L56:Q4 Q4 t19 L57 3 ; (Put Q4 in <something> cell (boxscore?))
+239,L57:Q6 Q6 t20 L111 5 ; (Put 2D6 in Deond Const (?))
+23A,L58:k17 k17 t8 L59 3 ; (ENTRANCE, exit t6 t6=op (??))
+23B,L59:t6 t6 t9 L42 3 ; (t6 ---> operand)
+23C,L60:k18 k18 t8 L61 3 ; (exit t5 ….)
+23D,L61:t5 t5 t9 L42 3 ; (t5 ---> operand)
+23E,L62:k19 k19 t8 L63 3 ; (---> exit t7 ….)
+23F,L63:t7 t7 t9 L42 3 ; (t7 ---> operand)
+240,L64:003 01 t14 L65 F ; (Print op. tally …)
+241,L65:003 01 t15 L66 F ; (Print my tally …)
+242,L66:003 01 t16 t17 F ; (Print diff …. -> EXIT)
+243,L67:t7 Q1 L70 L68 D ; (Is game over)
+244,L68:k20 k20 t17 L58 3 ; (exit boxscore, goto boxscore)
+245,L69:003 01 k21 L70 F- ; (Print 1 word D's and halt)
+246,L70:t4 k9 L71 L75 D ; (Have 10 plays been made)
+247,L71:Q2 k22 Q2 L72 8 ; (Shift Q2 1place to right)
+248,L72:Q2 k4 t2 L73 3 ; (<?> and store response 2-10 (?))
+249,L73:t18 t18 t18 L74 5 ; (Shift history cell to left)
+24A,L74:t3 t3 t18 L119 1 ; (Add O.R. to history)
+24B,L75:t4 t19 L78 L76 D ; (Is boxscore pt reached?)
+24C,L76:t19 Q4 t19 L77 5 ; (Increase boxscore K by Q4)
+24D,L77:k23 k23 t17 L58 3 ; (exit boxcore, go to boxscore)
+24E,L78:t4 t20 L98 L79 D ; (Is tally = deconde…point)
+24F,L79:k4 Q6 t21 L80 5 ; (1 + Q6 ---> t21)
+250,L80:t21 t21 t21 L81 5 ; (2(1+Q6) ---> t21)
+251,L81:t20 t21 t20 L82 5 ; (Add t20 to Decond….)
+252,L82:k22 k22 t23 L83 3 ; (Setup 1/2 in Ea)
+253,L83:k24 k24 t22 L84 3 ; (Setup exit (---> C92?))
+254,L84:c00 k11 t24 L85 5 ; (Setup E on + go to decon (?))
+255,L85:t23 k22 t23 L86 4 ; (Condit E? = 1/2 sub Entrance)
+256,L86:t23 t23 t23 L87 5 ; (2(Ea-1/2) ---> Ea (t23))
+257,L87:Q7 k13 t10 L88 B ; (e^-x ---> t10)
+258,L88:k13 t10 t11 L89 4 ; ((1-e^-x) ---> t11)
+259,L89:t23 t11 t23 L90 9 ; (Ea (1-e^x) ---> Ea (t23))
+25A,L90:t24 t10 t24 L91 9 ; (Eon(e^x) ---> Eon)
+25B,L91:t24 t23 t24 t22 5 ; (t24 = answer = Eon)
+25C,L92:t24 t24 c00 L93 3 ; (Put Eon in proper cell)
+25D,L93:L92 k25 L94 L96 D ; (Is decand finished?)
+25E,L94:L84 k2 L84 L95 5 ; (Change L84 in alpha)
+25F,L95:L92 k5 L92 L82 5 ; (Change L92 in gamma)
+260,L96:k26 k26 L84 L97 3 ; (Restore L84)
+261,L97:k27 k27 L92 L98 3- ; (Restore L92)
+262,L98:t18 Q6 t25 L99 3 ; (Extract active history)
+263,L99:k28 t25 t26 L100 B ; (Shift active history, ???)
+264,L100:k29 t26 t27 L101 5 ; (Send entrance card sub ---> t27)
+265,L101:k4 t3 t23 L102 B ; (Put O.R. in 2^0 ---> t23)
+266,L102:k30 t25 t28 L103 B ; (Shift ---- hist to gamma)
+267,L103:k31 t28 t22 t27 5 ; (Set up exit & go to entr.)
+268,L104:t18 t18 t18 L105 5- ; (Shift history 1 bit left)
+269,L105:t18 t3 t18 L122 5 ; (Insert O.R. in history)
+26A,L106:t18 Q6 t25 L107 3 ; (Extract something archive history)
+26B,L107:k28 t25 t26 L108 B ; (Shift active history to alpha)
+26C,L108:k34 t26 t34 L109 5 ; (Setup entrance (extract this + K ---> Eon))
+26D,L109:k35 k35 t29 L110 3 ; (Setup exit 1)
+26E,L110:k36 k36 t30 t34 3 ; (Setup exit 2, goto entrance)
+26F,L111:Q3 Q3 t31 L24 3 ; (Out random Q3 in t31)
+270,L112:t31 k32 t31 L113 A ; (Prob something sub new Rnadom … Entrance)
+271,L113:t31 k22 t33 L114 4 ; (O.R. - 1/2 (?))
+272,L114:t33 k33 t33 L115 8 ; (2(R-1/2))
+273,L115:t33 t32 t29 t30 C ; (Compare Eon right t33 exit)
+274,L116:000 00 L24 L24 D- ; (Dummy order goto exit routine)
+275,L117:t18 t18 t18 L118 5 ; (Shift history 1 bit left)
+276,L118:t18 t2 t18 L106 5 ; (Insert my resp in history)
+277,L119:k11 Q5 L24 L120 D ; (Is |Q5| > 0)
+278,L120:t18 t18 t18 L121 5 ; (Shift history 1 bit left)
+279,L121:t18 t2 t18 L24 5 ; (Insert my response)
+27A,L122:k11 Q5 L106 L117 D ; (Is |Q5| > 0)
+27B:000 00 000 00 0 ;
+27C:000 00 000 00 0 ;
+27D:000 00 000 00 0 ;
+27E:000 00 000 00 0 ;
+27F:000 00 000 00 0 ;
+280:000 00 000 00 0 ;
+281:000 00 000 00 0 ;
+282:000 00 000 00 0 ;
+283:000 00 000 00 0 ;
+284:000 00 000 00 0 ;
+285:000 00 000 00 0 ;
+286:000 00 000 00 0 ;
+287:000 00 000 00 0 ;
+288,K1:B00 00 000 00 0 ; (Mem E comparand (?))
+289,K2:004 00 000 00 0 ; (1 in alpha)
+28A,K3:L8 t1 t1 L10 5 ; (For restoring E order)
+28B,K4:000 00 000 00 1 ; (1 * 2^-42)
+28C,K5:000 00 004 00 0 ; (1 in gamma)
+28D,K6:000 01 000 00 0 ; (mem clear comp comp (?))
+28E,K7:000 00 c00 L17 2 ; (For restoring clear order)
+28F,K8:000 00 L26 L26 D ; (Entrance something)
+290,K9:000 00 000 00 A ; (10 * 2^-42)
+291,K10:000 00 000 00 F- ; (Dec digit extractor)
+292,K11:000 00 000 00 0- ; (0- (neg))
+293,K12:040 00 000 00 0 ; (2 ^ -4)
+294,K13:400 00 000 00 0 ; (1 * 2^0)
+295,K14:066 66 666 66 7 ; (1/10 rounded up)
+296,K15:t9 t9 Q1 L53 3- ; (Q1 conver exit)
+297,K16:t9 t9 Q4 L55 3- ; (Q4 conver exit)
+298,K17:t9 t9 t14 L60 3- ; (t6 conv exit, send t6 ---> t14)
+299,K18:t9 t9 t15 L62 3- ; (t5 conv exit, send t5 ---> t15)
+29A,K19:t9 t9 t16 L64 3- ; (t7 conv exit, send t7 ---> t16)
+29B,K20:000 00 L69 L69 D ; (game end boxscore exit ---> L69)
+29C,K21:ddd dd ddd dd d ; (end of game something)
+29D,K22:200 00 000 00 0 ; (2^-1 = 1/2)
+29E,K23:000 00 L78 L78 D ; (boxscore print exit ---> L78)
+29F,K24:000 00 L92 L92 D ; (Decond sub exit ----> L92)
+2A0,K25:t24 t24 ffc 00 0 ; (Decond contol constant)
+2A1,K26:c00 k11 t24 L85 5 ; (Restoring const for L84)
+2A2,K27:t24 t24 c00 L93 3 ; (restoring const for L92)
+2A3,K28:000 00 000 10 0 ; (=2^-34 shift…. Something)
+2A4,K29:c00 k11 t24 L85 5 ; (Order to something Eon)
+2A5,K30:000 10 000 00 0 ; (2^-14 shift 2^-42 into gamma)
+2A6,K31:t24 t24 c00 L104 3 ; (Out (Put?) Eon back (?))
+2A7,K32:0b1 a2 bc2 ec 5 ; (5^17 * 2^-42)
+2A8,K33:800 00 000 00 0 ; (2 = 2 * 2^0)
+2A9,K34:c00 k11 t32 L112 5 ; (Entrance for prob subr.)
+2AA,K35:k4 k4 t2 L116 3 ; (Store 1 * 2^-42 in my response)
+2AB,K36:000 00 t2 L116 2 ; (Store 0 in my response)
+2AC,K37:000 00 000 00 0 ; (Mem. E. Fudge Const.)
+2AD:000 00 000 00 0 ;
+2AE:000 00 000 00 0 ;
+2AF:000 00 000 00 0 ;
+2B0:000 00 000 00 0 ;
+2B1:000 00 000 00 0 ;
+2B2:000 00 000 00 0 ;
+2B3:000 00 000 00 0 ;
+2B4:000 00 000 00 0 ;
+2B5:000 00 000 00 0 ;
+2B6:000 00 000 00 0 ;
+2B7:000 00 000 00 0 ;
+2B8:000 00 000 00 0 ;
+2B9:000 00 000 00 0 ;
+2BA:000 00 000 00 0 ;
+2BB:000 00 000 00 0 ;
+2BC:000 00 000 00 0 ;
+2BD:000 00 000 00 0 ;
+2BE:000 00 000 00 0 ;
+2BF:000 00 000 00 0 ;
+2C0,Q1:000 00 000 00 0 ; (Length of game - dec in 2^-42 place.)
+2C1,Q2:000 00 000 00 0 ; (Random no for my something)
+2C2,Q3:000 00 000 00 0 ; (5^17*2^-42 prod for starting random prob something)
+2C3,Q4:000 00 000 00 0 ; (Frequency of boxscore DEC)
+2C4,Q5:000 00 000 00 0 ; (Equal Zero-> Insert my response)
+2C5,Q6:000 00 000 00 0 ; (Length of sequence given by 1s in 2)
+2C6,Q7:000 00 000 00 0 ; (e^+x for end something)
+2C7,Q8:000 00 000 00 0 ;
+2C8,t1:000 00 000 00 0 ; (Mem E)
+2C9,t2:000 00 000 00 0 ; (My response stored)
+2CA,t3:000 00 000 00 0 ; (O.R.)
+2CB,t4:000 00 000 00 0 ; (Main tally of play)
+2CC,t5:000 00 000 00 0 ; (My win tally)
+2CD,t6:000 00 000 00 0 ; (Main tal-mytal = op tally)
+2CE,t7:000 00 000 00 0 ; (difference in score)
+2CF,t8:000 00 000 00 0 ; (Subroutine EXIT dec-something)
+2D0,t9:000 00 000 00 0 ; (Subroutine OPERAND answer dec something)
+2D1,t10:000 00 000 00 0 ; (temp)
+2D2,t11:000 00 000 00 0 ; (temp)
+2D3,t12:000 00 000 00 0 ; (temp)
+2D4,t13:000 00 000 00 0 ; (temp)
+2D5,t14:000 00 000 00 0 ; (t6 in dec)
+2D6,t15:000 00 000 00 0 ; (t5 in dec)
+2D7,t16:000 00 000 00 0 ; (t7 in dec)
+2D8,t17:000 00 000 00 0 ; (boxscore exit)
+2D9,t18:000 00 000 00 0 ; (history cell)
+2DA,t19:000 00 000 00 0 ; (boxscore comparand)
+2DB,t20:000 00 000 00 0 ; (decondith….)
+2DC,t21:000 00 000 00 0 ; (1+Q6 for changing t20)
+2DD,t22:000 00 000 00 0 ; (conditioning sub EXIT)
+2DE,t23:000 00 000 00 0 ; (" " operand Ea = 1*2^0 or 0)
+2DF,t24:000 00 000 00 0 ; (" " operand + ans Eon)
+2E0,t25:000 00 000 00 0 ; (something in calls (2^-42 ))
+2E1,t26:000 00 000 00 0 ; (active history in alpha)
+2E2,t27:000 00 000 00 0 ; (send Eon to t24 & goto cond subroutine)
+2E3,t28:000 00 000 00 0 ; (active history in gamma)
+2E4,t29:000 00 000 00 0 ; (EXIT 1 from prob when (Eon pos))
+2E5,t30:000 00 000 00 0 ; (EXIT 2 from prob where (Eon neg))
+2E6,t31:000 00 000 00 0 ; (cumulative random products)
+2E7,t32:000 00 000 00 0 ; (Operand for prob where sub = Eon)
+2E8,t33:000 00 000 00 0 ; (Temp for prob where routine)
+2E9,t34:000 00 000 00 0 ; ("Entrance" for prob where something subroutine)

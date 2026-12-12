@@ -1,0 +1,20 @@
+{
+    "name": "eseac",
+    "version": "0.1.0",
+    "description": "eSEAC: an emulator of SEAC, the Standards Eastern Automatic Computer (1950-1964)",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node tools/run.ts",
+        "check": "tsc --noEmit",
+        "test": "node --test \"tests/*.test.ts\"",
+        "format": "prettier --write src tests tools",
+        "build": "npm run check && node tools/build.ts"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "prettier": "^3.10.2",
+        "ts-blank-space": "^0.10.1",
+        "typescript": "^7.0.2"
+    }
+}
