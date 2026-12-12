@@ -35,12 +35,15 @@ file, and the parts only reach each other through the bus, as they did in the re
 |---|---|
 | `bus.ts` | The bus, and the four phases of every instruction |
 | `control-unit.ts` | Brings in instructions and counts the phases |
+| `address-selector.ts` | Chooses the cell to use in each phase |
 | `manual-control.ts` | What the control panel's switches and buttons do |
+| `automonitor.ts` | Prints each step, to help find mistakes |
 | `arithmetic-unit.ts` | Arithmetic, logic and comparisons |
 | `acoustic-memory.ts` | Cells 000 to 1FF, in tanks of mercury |
 | `electrostatic-memory.ts` | Cells 200 to 3FF, in cathode-ray tubes |
-| `input-output.ts` | Connects one unit at a time: teletype, wire or tape |
-| `teletype.ts`, `magnetic-drive.ts` | Those units |
+| `input-output.ts` | Moves words between memory and the unit in use |
+| `selection-circuits.ts` | Chooses that unit: teletype, wire or tape |
+| `teletype.ts`, `magnetic-drive.ts` | The units |
 | `word.ts`, `instruction.ts` | A word, and a word read as an instruction |
 | `assembler.ts` | Turns program text into words. SEAC had nothing like it |
 | `timing.ts` | How long each operation took |

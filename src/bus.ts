@@ -10,7 +10,7 @@
  *     Phase 3   the number in alpha goes to the arithmetic unit, which computes
  *     Phase 4   the result goes to gamma, or words are read in or printed out
  *
- * Anything can watch the bus. That is how the control panel will know what to show.
+ * Anything can watch the bus. That is how the page knows what to show.
  *
  * Sources: NBS Circular 551, chapter 1, sections 2 and 3; NBS Technical
  * Memorandum 1 (1951), section VIII D.
@@ -33,6 +33,8 @@ export interface Memory {
     holds(cell: number): boolean;
     read(cell: number): Word;
     write(cell: number, word: Word): void;
+    /** Where `chosen` has a 1, replace that digit of the cell. Keep the others. */
+    replaceDigits(cell: number, word: Word, chosen: Word): void;
     clear(): void;
 }
 
@@ -60,6 +62,9 @@ export class Bus {
     /** Set by the control unit: the instruction being carried out. */
     instruction: Instruction = new Instruction(Word.ZERO);
 
+    /** Set by the control unit: the cell to use in this phase. */
+    address: number = 0;
+
     /** Set by the arithmetic unit: a comparison says to go to gamma next. */
     gammaNext: boolean = false;
 
@@ -71,7 +76,10 @@ export class Bus {
 
     // ---- Switches on the control panel that more than one part looks at. ----
 
-    /** Use only one memory. Cells in the other half are moved into that one. */
+    /**
+     * Use only one memory. A cell that belongs to the other one is moved by 200 (512), so
+     * cell 205 becomes 005, or 005 becomes 205. (Technical Memorandum 1, section IV A)
+     */
     memorySwitch: MemorySwitch = "NORMAL";
 
     /** Move one word or eight, whatever the instruction says. */
@@ -123,8 +131,12 @@ export class Bus {
         }
     }
 
+    // The control unit chooses the cell. Input and output can move eight words in one
+    // phase, so they also say how many cells past it to go.
+
     /** Carry a word from memory to one of the parts. */
-    readMemory(cell: number, to: string): Word {
+    readMemory(to: string, cellsPast: number = 0): Word {
+        const cell = this.address + cellsPast;
         const { memory, actualCell } = this.#locate(cell);
         const word = memory.read(actualCell);
 
@@ -133,17 +145,35 @@ export class Bus {
     }
 
     /** Carry a word from one of the parts to memory. */
-    writeMemory(cell: number, word: Word, from: string): void {
+    writeMemory(word: Word, from: string, cellsPast: number = 0): void {
+        const cell = this.address + cellsPast;
         const { memory, actualCell } = this.#locate(cell);
 
         memory.write(actualCell, word);
         this.announce({ kind: "transfer", from, to: memory.name, cell, word });
     }
 
-    /** Look at a cell without SEAC taking part. For displays and tests. */
+    /** Carry a word to memory, but replace only the digits where `chosen` has a 1. */
+    replaceDigits(word: Word, chosen: Word, from: string): void {
+        const cell = this.address;
+        const { memory, actualCell } = this.#locate(cell);
+
+        memory.replaceDigits(actualCell, word, chosen);
+        this.announce({ kind: "transfer", from, to: memory.name, cell, word });
+    }
+
+    // ---- For displays and tests. SEAC takes no part in these. ----
+
+    /** Look at a cell. */
     peek(cell: number): Word {
         const { memory, actualCell } = this.#locate(cell);
         return memory.read(actualCell);
+    }
+
+    /** Put a word in a cell. */
+    poke(cell: number, word: Word): void {
+        const { memory, actualCell } = this.#locate(cell);
+        memory.write(actualCell, word);
     }
 
     /** Clear the memory chosen by the MEMORY switch, or both on NORMAL. */

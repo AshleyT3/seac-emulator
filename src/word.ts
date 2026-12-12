@@ -24,7 +24,10 @@ export class Word {
         this.negative = negative;
     }
 
-    /** Build a word from all 45 digits. The sign is the last: 0 plus, 1 minus. */
+    /**
+     * Build a word from all 45 digits. The sign is the last: 0 plus, 1 minus.
+     * (1956 manual, page 56)
+     */
     static fromDigits(digits: bigint): Word {
         return new Word(digits >> 1n, (digits & 1n) === 1n);
     }
@@ -41,6 +44,23 @@ export class Word {
     /** All 45 digits, with the sign last. */
     get digits(): bigint {
         return (this.magnitude << 1n) | (this.negative ? 1n : 0n);
+    }
+
+    // ---- Combining two words, digit by digit. The signs take part: minus is 1. ----
+
+    /** The digits that are 1 in both words. */
+    and(other: Word): Word {
+        return Word.fromDigits(this.digits & other.digits);
+    }
+
+    /** The digits that are 1 in either word. */
+    or(other: Word): Word {
+        return Word.fromDigits(this.digits | other.digits);
+    }
+
+    /** This word, with a 0 in every place where the other word has a 1. */
+    erase(other: Word): Word {
+        return Word.fromDigits(this.digits & ~other.digits);
     }
 
     /** The word as a signed whole number. Minus zero becomes plain zero. */

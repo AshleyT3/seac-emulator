@@ -74,7 +74,11 @@ export class Instruction {
         return this.word.negative;
     }
 
-    /** Input, output and reverse move one word if beta is odd, or eight if even. */
+    /**
+     * Input, output and reverse have no use for beta as an address, so SEAC used its last
+     * digit for something else. They move one word if beta is odd, or eight if even.
+     * (1956 manual, page 56)
+     */
     get wordCount(): 1 | 8 {
         return this.beta % 2 === 1 ? 1 : 8;
     }

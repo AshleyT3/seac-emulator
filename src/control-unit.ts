@@ -3,12 +3,13 @@
  * and counts the four phases.
  */
 
+import { AddressSelector } from "./address-selector.ts";
 import type { Bus, Phase, Unit } from "./bus.ts";
 import { Instruction, Operation } from "./instruction.ts";
 import { Word } from "./word.ts";
 
-/** Where phase 1 gets an instruction from. The operator can change this. */
-export type InstructionSource = "NEXT" | "CELL ZERO" | "HOLD" | "INSERT" | "CLEAR";
+/** The INSTRUCTION switch: what to do for an instruction in phase 1. */
+export type InstructionSwitch = "NORMAL" | "INSERT" | "HOLD" | "CLEAR";
 
 export class ControlUnit implements Unit {
     readonly name = "control unit";
@@ -23,16 +24,20 @@ export class ControlUnit implements Unit {
     previousCell: number = 0;
 
     /** Set by manual control. */
-    source: InstructionSource = "NEXT";
+    instructionSwitch: InstructionSwitch = "NORMAL";
+
+    readonly addressSelector: AddressSelector;
 
     #bus: Bus;
 
     constructor(bus: Bus) {
         this.#bus = bus;
+        this.addressSelector = new AddressSelector(bus);
     }
 
-    /** Carry out one phase, then move the phase counter on. */
+    /** Choose the cell, carry out one phase, then move the phase counter on. */
     runPhase(): void {
+        this.#bus.address = this.addressSelector.select(this.phase);
         this.#bus.signalPhase(this.phase);
 
         if (!this.#bus.waiting) {
@@ -51,11 +56,7 @@ export class ControlUnit implements Unit {
             this.#bringInInstruction();
         }
         if (phase === 4 && this.#bus.instruction.operation === Operation.File) {
-            this.#bus.writeMemory(
-                this.#bus.instruction.gamma,
-                this.addresses,
-                this.name,
-            );
+            this.#bus.writeMemory(this.addresses, this.name);
         }
     }
 
@@ -75,15 +76,6 @@ export class ControlUnit implements Unit {
     }
 
     /**
-     * The cell of the next instruction. The one just finished says where to go: to
-     * delta, or to gamma if it was a comparison that came out true.
-     */
-    get nextCell(): number {
-        const { gamma, delta } = this.#bus.instruction;
-        return this.#bus.gammaNext ? gamma : delta;
-    }
-
-    /**
      * The CONTROL CLEAR button. An instruction of all zeros has delta 000, so the
      * next instruction will come from cell 000.
      */
@@ -96,24 +88,31 @@ export class ControlUnit implements Unit {
         this.#bus.waiting = false;
     }
 
-    /** Put the instruction 00000 00000 0- in the loop, in place of what is there. */
+    /**
+     * Put the instruction 00000 00000 0- in the loop, in place of what is there.
+     *
+     * Operation 0 is input, and gamma is 000, so this instruction reads words into memory
+     * starting at cell 000. That is how the first program got into an empty machine.
+     */
     holdNothing(): void {
         this.#bus.instruction = new Instruction(new Word(0n, true));
         this.#bus.gammaNext = false;
     }
 
     #bringInInstruction(): void {
-        this.#bus.inserting = this.source === "INSERT";
+        this.#bus.inserting = this.instructionSwitch === "INSERT";
 
-        switch (this.source) {
-            case "NEXT":
-                this.#bringInFrom(this.nextCell);
+        switch (this.instructionSwitch) {
+            case "NORMAL":
+                this.previousCell = this.cell;
+                this.cell = this.#bus.address;
+                this.#bus.instruction = new Instruction(
+                    this.#bus.readMemory(this.name),
+                );
                 break;
 
-            case "CELL ZERO":
-                this.#bringInFrom(0);
-                break;
-
+            // These two read in words from cell 000: one word for INSERT, eight for CLEAR.
+            // (Technical Memorandum 1, section III)
             case "INSERT":
             case "CLEAR":
                 this.holdNothing();
@@ -123,11 +122,5 @@ export class ControlUnit implements Unit {
                 break;
         }
         this.#bus.gammaNext = false;
-    }
-
-    #bringInFrom(cell: number): void {
-        this.previousCell = this.cell;
-        this.cell = cell;
-        this.#bus.instruction = new Instruction(this.#bus.readMemory(cell, this.name));
     }
 }

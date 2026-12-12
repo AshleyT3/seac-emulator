@@ -4,7 +4,7 @@
  * These are the average times for the acoustic memory, with memory access included.
  * A word there had to come around to the end of its tank before it could be used.
  *
- * Source: NBS Circular 551, chapter 1, table 2.
+ * Source: NBS Circular 551, chapter 1, table 2, page 26.
  */
 
 import { Operation } from "./instruction.ts";

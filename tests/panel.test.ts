@@ -8,28 +8,24 @@ import { Word } from "../src/word.ts";
 import { pressStart, seacWith } from "./helpers.ts";
 
 const put = (seac: Seac, cell: number, word: Word | string): void =>
-    seac.bus.writeMemory(
-        cell,
-        typeof word === "string" ? Word.parse(word) : word,
-        "test",
-    );
+    seac.bus.poke(cell, typeof word === "string" ? Word.parse(word) : word);
 
 test("INSTRUCTION on INSERT reads one word into cell 000, ready to be performed", () => {
     const seac = new Seac();
-    seac.inputOutput.drive("IN").load([Word.parse("5"), Word.parse("6")]);
+    seac.selection.drive("IN").load([Word.parse("5"), Word.parse("6")]);
     seac.manual.runHalt = "RUN"; // INSERT halts anyway
     seac.manual.instruction = "INSERT";
     pressStart(seac);
 
     assert.equal(seac.bus.peek(0).value, 5n);
     assert.equal(seac.bus.peek(1).value, 0n);
-    assert.equal(seac.control.nextCell, 0);
+    assert.equal(seac.control.addressSelector.nextCell, 0);
     assert.equal(seac.manual.running, false);
 });
 
 test("INSERT with WORD BLOCK on EIGHT reads eight words on top of each other", () => {
     const seac = new Seac();
-    seac.inputOutput
+    seac.selection
         .drive("IN")
         .load([1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n].map((n) => new Word(n)));
     seac.manual.instruction = "INSERT";
@@ -42,7 +38,7 @@ test("INSERT with WORD BLOCK on EIGHT reads eight words on top of each other", (
 
 test("INSTRUCTION on CLEAR reads eight words, and on HOLD repeats the instruction", () => {
     const seac = new Seac();
-    seac.inputOutput
+    seac.selection
         .drive("IN")
         .load([1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n].map((n) => new Word(n)));
     seac.manual.instruction = "CLEAR";
@@ -63,7 +59,7 @@ test("ADDRESS on ZERO goes to cell 000 and halts", () => {
     const seac = new Seac();
     put(seac, 0, Instruction.encode(0, 0, 0x10, 0x55, Operation.Add));
     pressStart(seac);
-    assert.equal(seac.control.nextCell, 0x55);
+    assert.equal(seac.control.addressSelector.nextCell, 0x55);
 
     seac.manual.runHalt = "RUN";
     seac.manual.address = "ZERO";
@@ -89,7 +85,7 @@ test("the MEMORY switch moves every cell into one memory, and chooses what to cl
 
 test("WORD BLOCK on SINGLE reads only one word", () => {
     const seac = new Seac();
-    seac.inputOutput.drive("IN").load([new Word(1n), new Word(2n)]);
+    seac.selection.drive("IN").load([new Word(1n), new Word(2n)]);
     seac.bus.wordBlock = "SINGLE";
     pressStart(seac);
     assert.equal(seac.bus.peek(0).value, 1n);
@@ -107,13 +103,13 @@ test("PRINT OUT prints without doing anything else", () => {
     pressStart(seac);
     seac.manual.printOut = "GAMMA";
     pressStart(seac);
-    assert.deepEqual(seac.inputOutput.teletype.paper, ["00000040055 ", "00000000ABC-"]);
+    assert.deepEqual(seac.selection.teletype.paper, ["00000040055 ", "00000000ABC-"]);
 
     seac.bus.wordBlock = "EIGHT";
     pressStart(seac);
-    assert.equal(seac.inputOutput.teletype.paper.length, 10);
-    assert.equal(seac.inputOutput.teletype.paper.at(-1), "00000000007 ");
-    assert.equal(seac.control.nextCell, 5, "SEAC is where it was");
+    assert.equal(seac.selection.teletype.paper.length, 10);
+    assert.equal(seac.selection.teletype.paper.at(-1), "00000000007 ");
+    assert.equal(seac.control.addressSelector.nextCell, 5, "SEAC is where it was");
 });
 
 test("IN-OUT HALT gives up on an input, but only with INSTRUCTION off NORMAL", () => {
@@ -136,14 +132,14 @@ test("IN-OUT HALT gives up on an input, but only with INSTRUCTION off NORMAL", (
 test("a unit switch on OFF makes SEAC wait until it is turned", () => {
     const seac = new Seac();
     put(seac, 0, Instruction.encode(0, 1, 0x10, 1, Operation.Output));
-    seac.inputOutput.outputUnit = "OFF";
+    seac.selection.outputUnit = "OFF";
     pressStart(seac);
     assert.equal(seac.bus.waiting, true);
 
-    seac.inputOutput.outputUnit = "TEL";
+    seac.selection.outputUnit = "TEL";
     seac.manual.run();
     assert.equal(seac.bus.waiting, false);
-    assert.equal(seac.inputOutput.teletype.paper.length, 1);
+    assert.equal(seac.selection.teletype.paper.length, 1);
 });
 
 test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => {
@@ -152,14 +148,14 @@ test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => 
     pressStart(seac);
     pressStart(seac);
     for (const word of ["25", "1", "0B1A2BC2EC5", "20", "1", "F", "20000000000", "0"]) {
-        seac.inputOutput.teletype.type(word);
+        seac.selection.teletype.type(word);
     }
-    seac.inputOutput.teletype.columns = 3;
-    seac.inputOutput.teletype.printLetters = false;
+    seac.selection.teletype.columns = 3;
+    seac.selection.teletype.printLetters = false;
     seac.manual.haltPhase = "NONE";
     seac.manual.run(1); // finishes reading the eight words
-    seac.manual.automonitor = "BREAKPOINT";
-    seac.inputOutput.teletype.reset();
+    seac.automonitor.switch = "BREAKPOINT";
+    seac.selection.teletype.reset();
     for (let count = 0; seac.control.cell !== 0x219; count++) {
         assert.ok(count < 10_000, "never reached cell 219");
         seac.manual.run(1);
@@ -173,7 +169,7 @@ test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => 
         "0    239238  B16C5B6E6 5  0000000001E",
     ]) {
         assert.ok(
-            seac.inputOutput.teletype.paper.some((printed) => printed.trim() === line),
+            seac.selection.teletype.paper.some((printed) => printed.trim() === line),
             line,
         );
     }

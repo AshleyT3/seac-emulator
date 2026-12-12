@@ -3,7 +3,7 @@
  */
 
 import { NotEmulated } from "./bus.ts";
-import type { Device } from "./input-output.ts";
+import type { Device } from "./selection-circuits.ts";
 import { Word } from "./word.ts";
 
 export class Teletype implements Device {

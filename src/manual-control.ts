@@ -7,15 +7,14 @@
  */
 
 import { NotEmulated, type Bus, type Phase } from "./bus.ts";
-import type { ControlUnit, InstructionSource } from "./control-unit.ts";
+import type { Automonitor } from "./automonitor.ts";
+import type { ControlUnit, InstructionSwitch } from "./control-unit.ts";
 import { Operation } from "./instruction.ts";
 
 export type RunHalt = "RUN" | "HALT";
-export type InstructionSwitch = "NORMAL" | "INSERT" | "HOLD" | "CLEAR";
 export type AddressSwitch = "RESET" | "NORMAL" | "ZERO";
 export type PrintOut = "GAMMA" | "NORMAL" | "INSTRUCTION" | "COUNTERS";
 export type HaltPhase = "NONE" | "NORMAL" | "BREAKPOINT" | "SINGLE";
-export type Automonitor = "NORMAL" | "BREAKPOINT" | "ALL";
 
 export class ManualControl {
     /** RUN keeps going after START. HALT stops after each instruction. (I) */
@@ -45,23 +44,15 @@ export class ManualControl {
      */
     haltPhase: HaltPhase = "BREAKPOINT";
 
-    /**
-     * If not NORMAL, print three words for each instruction: its address, the
-     * instruction, and what is in gamma afterward. ALL also starts by printing what
-     * is in gamma already. (IX)
-     */
-    automonitor: Automonitor = "NORMAL";
-
-    /** The last thing the automonitor finished. Two lamps show it. (X) */
-    monitorStep: "NONE" | "COUNTERS" | "INSTRUCTION" | "PERFORMED" | "GAMMA" = "NONE";
-
     #bus: Bus;
     #control: ControlUnit;
+    #automonitor: Automonitor;
     #running: boolean = false;
 
-    constructor(bus: Bus, control: ControlUnit) {
+    constructor(bus: Bus, control: ControlUnit, automonitor: Automonitor) {
         this.#bus = bus;
         this.#control = control;
+        this.#automonitor = automonitor;
     }
 
     get running(): boolean {
@@ -77,16 +68,14 @@ export class ManualControl {
             this.#printOut();
             return;
         }
-        if (this.automonitor === "ALL" && this.#control.phase === 1) {
-            this.#printGamma();
-        }
+        this.#automonitor.onStart();
         this.#running = true;
     }
 
     /** The CONTROL CLEAR button. (IV C) */
     clearControl(): void {
         this.#control.clear();
-        this.monitorStep = "NONE";
+        this.#automonitor.reset();
     }
 
     /** The MEMORY CLEAR button. It clears the memory chosen by the MEMORY switch. (IV B) */
@@ -124,7 +113,8 @@ export class ManualControl {
         const phase = this.#control.phase;
 
         if (phase === 1) {
-            this.#control.source = this.#instructionSource();
+            this.#control.instructionSwitch = this.instruction;
+            this.#control.addressSelector.startAtZero = this.address === "ZERO";
         }
 
         try {
@@ -140,21 +130,12 @@ export class ManualControl {
         if (this.#bus.waiting) {
             return;
         }
-        if (this.automonitor !== "NORMAL") {
-            this.#monitor(phase);
-        }
+        this.#automonitor.afterPhase(phase);
 
         const reason = this.#reasonToHalt(phase);
         if (reason !== undefined) {
             this.#halt(reason);
         }
-    }
-
-    #instructionSource(): InstructionSource {
-        if (this.instruction !== "NORMAL") {
-            return this.instruction;
-        }
-        return this.address === "ZERO" ? "CELL ZERO" : "NEXT";
     }
 
     #reasonToHalt(finishedPhase: Phase): string | undefined {
@@ -182,21 +163,6 @@ export class ManualControl {
             return "HALT PHASE is on NORMAL, and the output instruction was negative";
         }
         return undefined;
-    }
-
-    /** The instruction is printed before it is performed. Gamma is printed after. */
-    #monitor(finishedPhase: Phase): void {
-        if (finishedPhase === 1) {
-            this.#bus.print(this.#control.addresses);
-            this.monitorStep = "COUNTERS";
-            this.#bus.print(this.#bus.instruction.word);
-            this.monitorStep = "INSTRUCTION";
-        }
-        if (finishedPhase === 4) {
-            this.monitorStep = "PERFORMED";
-            this.#printGamma();
-            this.monitorStep = "GAMMA";
-        }
     }
 
     /** What START does when PRINT OUT is not on NORMAL. (VII) */

@@ -3,7 +3,7 @@
  * backward.
  */
 
-import type { Device } from "./input-output.ts";
+import type { Device } from "./selection-circuits.ts";
 import type { Word } from "./word.ts";
 
 export class MagneticDrive implements Device {

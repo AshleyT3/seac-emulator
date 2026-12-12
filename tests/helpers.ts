@@ -19,14 +19,10 @@ export function calculate(
 ): { result: string; next: "gamma" | "delta" } {
     const seac = new Seac();
 
-    seac.bus.writeMemory(
-        0,
-        Instruction.encode(ALPHA, BETA, GAMMA, DELTA, operation),
-        "test",
-    );
-    seac.bus.writeMemory(ALPHA, Word.parse(alpha), "test");
-    seac.bus.writeMemory(BETA, Word.parse(beta), "test");
-    seac.bus.writeMemory(GAMMA, Word.parse(gamma), "test");
+    seac.bus.poke(0, Instruction.encode(ALPHA, BETA, GAMMA, DELTA, operation));
+    seac.bus.poke(ALPHA, Word.parse(alpha));
+    seac.bus.poke(BETA, Word.parse(beta));
+    seac.bus.poke(GAMMA, Word.parse(gamma));
 
     seac.manual.start();
     seac.manual.run();
@@ -42,7 +38,7 @@ export function seacWith(programFile: string): Seac {
     const seac = new Seac();
     const source = readFileSync(`programs/${programFile}`, "utf8");
 
-    seac.inputOutput.drive("IN").load(assemble(source).map((line) => line.word));
+    seac.selection.drive("IN").load(assemble(source).map((line) => line.word));
     seac.manual.runHalt = "RUN";
     return seac;
 }

@@ -1,7 +1,7 @@
 /** The program library: choose a program, read it, change it, and load it. */
 
 import { assemble } from "../assembler.ts";
-import type { InputOutput } from "../input-output.ts";
+import type { SelectionCircuits } from "../selection-circuits.ts";
 
 type LoadUnit = "IN" | "TEL";
 
@@ -25,7 +25,7 @@ export class Library {
     #unit: HTMLSelectElement;
     #result: HTMLElement;
 
-    constructor(section: HTMLElement, inputOutput: InputOutput) {
+    constructor(section: HTMLElement, selection: SelectionCircuits) {
         const choice = section.querySelector<HTMLSelectElement>("[name=program]")!;
         const load = section.querySelector<HTMLButtonElement>(".load")!;
 
@@ -39,7 +39,7 @@ export class Library {
         choice.addEventListener("change", () => {
             void this.#open(PROGRAMS[choice.selectedIndex]);
         });
-        load.addEventListener("click", () => this.#load(inputOutput));
+        load.addEventListener("click", () => this.#load(selection));
 
         void this.#open(PROGRAMS[0]);
     }
@@ -53,15 +53,15 @@ export class Library {
         this.#result.textContent = response.ok ? "" : `Cannot open ${file}.`;
     }
 
-    #load(inputOutput: InputOutput): void {
+    #load(selection: SelectionCircuits): void {
         try {
             const words = assemble(this.#source.value).map(({ word }) => word);
             const unit = this.#unit.value as LoadUnit;
 
             if (unit === "TEL") {
-                inputOutput.teletype.loadTape(words);
+                selection.teletype.loadTape(words);
             } else {
-                inputOutput.drive(unit).load(words);
+                selection.drive(unit).load(words);
             }
 
             const ready =
@@ -69,7 +69,7 @@ export class Library {
                     ? "1 word is ready"
                     : `${words.length} words are ready`;
             const reminder =
-                inputOutput.inputUnit === unit ? "" : ` Turn INPUT UNIT to ${unit}.`;
+                selection.inputUnit === unit ? "" : ` Turn INPUT UNIT to ${unit}.`;
             this.#result.textContent = `${ready} on ${unit}.${reminder}`;
         } catch (error) {
             this.#result.textContent = (error as Error).message;

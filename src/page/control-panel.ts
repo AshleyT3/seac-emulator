@@ -6,7 +6,7 @@
  * lamps come from.
  */
 
-import type { UnitSwitch } from "../input-output.ts";
+import type { UnitSwitch } from "../selection-circuits.ts";
 import { Operation } from "../instruction.ts";
 import type { Seac } from "../seac.ts";
 import {
@@ -85,7 +85,7 @@ export class ControlPanel {
         });
         this.#addLamp(["ZERO OFF"], COLUMN[1], y, {
             about: "When it is off, the next instruction will come from cell 000.",
-            isLit: () => control.nextCell !== 0,
+            isLit: () => control.addressSelector.nextCell !== 0,
         });
         this.#addLamp(["INPUT"], COLUMN[2], y, {
             about: "Lit when SEAC is waiting for input.",
@@ -102,7 +102,7 @@ export class ControlPanel {
     }
 
     #addUpperKnobs(): void {
-        const { inputOutput, manual } = this.#seac;
+        const { manual, selection } = this.#seac;
         const y = UPPER_KNOBS;
 
         this.#addKnob(
@@ -164,9 +164,9 @@ export class ControlPanel {
             ["INPUT UNIT"],
             COLUMN[2],
             y,
-            inputOutput.inputUnit,
+            selection.inputUnit,
             UNIT_POSITIONS,
-            (value) => (inputOutput.inputUnit = value),
+            (value) => (selection.inputUnit = value),
         );
 
         this.#addKnob(
@@ -249,19 +249,19 @@ export class ControlPanel {
     }
 
     #addMiddleRow(): void {
-        const { bus, manual } = this.#seac;
+        const { bus, automonitor } = this.#seac;
         const y = MIDDLE;
 
         this.#addLamp(["GAMMA", "COUNTER"], 45, y, {
             about: "With AUTOMONITOR on, lit after SEAC prints what is in gamma.",
             isLit: () =>
-                manual.monitorStep === "COUNTERS" || manual.monitorStep === "GAMMA",
+                automonitor.lastStep === "COUNTERS" || automonitor.lastStep === "GAMMA",
         });
         this.#addLamp(["INSTRUCTION", "COUNTER"], 125, y, {
             about: "With AUTOMONITOR on, lit after SEAC prints an instruction, until it has performed it.",
             isLit: () =>
-                manual.monitorStep === "COUNTERS" ||
-                manual.monitorStep === "INSTRUCTION",
+                automonitor.lastStep === "COUNTERS" ||
+                automonitor.lastStep === "INSTRUCTION",
         });
 
         this.#addLamp([], COLUMN[2], y, {
@@ -281,14 +281,14 @@ export class ControlPanel {
     }
 
     #addLowerKnobs(): void {
-        const { bus, inputOutput, manual } = this.#seac;
+        const { automonitor, bus, manual, selection } = this.#seac;
         const y = LOWER_KNOBS;
 
         this.#addKnob(
             ["AUTOMONITOR"],
             COLUMN[0],
             y,
-            manual.automonitor,
+            automonitor.switch,
             [
                 { value: "NORMAL", angle: 0, about: "The automonitor is off." },
                 {
@@ -302,7 +302,7 @@ export class ControlPanel {
                     about: "Like BREAKPOINT, but START first prints what is already in gamma.",
                 },
             ],
-            (value) => (manual.automonitor = value),
+            (value) => (automonitor.switch = value),
         );
 
         this.#addKnob(
@@ -335,9 +335,9 @@ export class ControlPanel {
             ["OUTPUT UNIT"],
             COLUMN[2],
             y,
-            inputOutput.outputUnit,
+            selection.outputUnit,
             UNIT_POSITIONS,
-            (value) => (inputOutput.outputUnit = value),
+            (value) => (selection.outputUnit = value),
         );
 
         const columns = "That is how many words the teletype prints on a line.";
@@ -352,7 +352,7 @@ export class ControlPanel {
                 { value: "3", angle: 60, about: columns },
                 { value: "4", angle: 90, about: columns },
             ],
-            (value) => (inputOutput.teletype.columns = Number(value)),
+            (value) => (selection.teletype.columns = Number(value)),
         );
 
         this.#addKnob(
@@ -428,7 +428,7 @@ export class ControlPanel {
     }
 
     #addBottomRow(): void {
-        const { inputOutput, manual } = this.#seac;
+        const { manual, selection } = this.#seac;
         const y = BOTTOM;
 
         this.#addButton(
@@ -488,7 +488,7 @@ export class ControlPanel {
             COLUMN[6],
             y + 8,
             "The teletype starts a new line.",
-            () => inputOutput.teletype.reset(),
+            () => selection.teletype.reset(),
         );
         drawLabel(this.#panel, ["PRINTER", "RESET"], COLUMN[6], y + 46);
 

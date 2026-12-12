@@ -1,76 +1,25 @@
 /**
- * The input-output section. It connects SEAC to one unit at a time and moves words
- * between that unit and memory during phase 4.
+ * The input-output section. During phase 4 it moves words between memory and the
+ * unit that the selection circuits have connected.
  *
- * An instruction can name a unit by number. If it does not, the INPUT UNIT and
- * OUTPUT UNIT switches on the control panel decide.
+ * In SEAC, words stopped on the way in the shift register, because the units, the
+ * wiring and the two memories all ran at different speeds. We leave that out.
  */
 
 import { NotEmulated, type Bus, type Phase, type Unit } from "./bus.ts";
 import { Operation } from "./instruction.ts";
-import { MagneticDrive } from "./magnetic-drive.ts";
-import { Teletype } from "./teletype.ts";
-import type { Word } from "./word.ts";
-
-/** Something SEAC can read from and write to. */
-export interface Device {
-    readonly name: string;
-    /** The next word, or undefined if there is none to read yet. */
-    read(): Word | undefined;
-    write(word: Word): void;
-    reverse(count: number): void;
-}
-
-export type UnitName =
-    "TEL" | "IN" | "OUT" | "PP1" | "PP2" | "PP3" | "PP4" | "H" | "I" | "J";
-
-/** What the INPUT UNIT and OUTPUT UNIT switches can be set to. */
-export type UnitSwitch = UnitName | "OFF";
-
-/** Each number has exactly two of its five binary digits set to 1. */
-const UNIT_NUMBERS: ReadonlyMap<number, UnitName> = new Map([
-    [0x03, "TEL"],
-    [0x05, "IN"],
-    [0x06, "OUT"],
-    [0x09, "PP1"],
-    [0x0a, "PP2"],
-    [0x0c, "PP3"],
-    [0x11, "PP4"],
-    [0x12, "H"],
-    [0x14, "I"],
-    [0x18, "J"],
-]);
+import type { Device, SelectionCircuits } from "./selection-circuits.ts";
 
 export class InputOutput implements Unit {
     readonly name = "input-output";
 
-    // Switches on the control panel.
-    inputUnit: UnitSwitch = "IN";
-    outputUnit: UnitSwitch = "TEL";
-
-    readonly teletype = new Teletype();
-
     #bus: Bus;
-    #devices = new Map<UnitName, Device>();
+    #selection: SelectionCircuits;
     #wordsMoved: number = 0;
 
-    constructor(bus: Bus) {
+    constructor(bus: Bus, selection: SelectionCircuits) {
         this.#bus = bus;
-        bus.connectPrinter((word) =>
-            this.#selectedDevice(this.outputUnit)?.write(word),
-        );
-
-        for (const name of UNIT_NUMBERS.values()) {
-            this.#devices.set(
-                name,
-                name === "TEL" ? this.teletype : new MagneticDrive(name),
-            );
-        }
-    }
-
-    /** One of the magnetic drives, for loading a program or looking at output. */
-    drive(name: Exclude<UnitName, "TEL">): MagneticDrive {
-        return this.#devices.get(name) as MagneticDrive;
+        this.#selection = selection;
     }
 
     onPhase(phase: Phase): void {
@@ -91,7 +40,7 @@ export class InputOutput implements Unit {
                 break;
 
             case Operation.Reverse:
-                this.#deviceFor(this.inputUnit)?.reverse(this.#wordCount);
+                this.#selection.forInput?.reverse(this.#wordCount);
                 break;
         }
     }
@@ -101,8 +50,7 @@ export class InputOutput implements Unit {
      * SEAC waits here. Phase 4 is tried again later and carries on where it was.
      */
     #input(): void {
-        const device = this.#deviceFor(this.inputUnit);
-        const { gamma } = this.#bus.instruction;
+        const device = this.#selection.forInput;
         this.#requireStartOfTank();
 
         while (this.#wordsMoved < this.#wordCount) {
@@ -111,17 +59,17 @@ export class InputOutput implements Unit {
                 this.#wait(device, "input");
                 return;
             }
-            // While inserting, every word goes to the same cell.
-            const offset = this.#bus.inserting ? 0 : this.#wordsMoved;
-            this.#bus.writeMemory(gamma + offset, word, device!.name);
+            // While inserting, every word goes to cell 000, "one on top of another, so
+            // only the last one would remain". (Technical Memorandum 1, section III D)
+            const cellsPastGamma = this.#bus.inserting ? 0 : this.#wordsMoved;
+            this.#bus.writeMemory(word, device!.name, cellsPastGamma);
             this.#wordsMoved++;
         }
     }
 
     /** Write words out from memory, starting at gamma. */
     #output(): void {
-        const device = this.#deviceFor(this.outputUnit);
-        const { gamma } = this.#bus.instruction;
+        const device = this.#selection.forOutput;
         this.#requireStartOfTank();
 
         if (device === undefined) {
@@ -129,7 +77,7 @@ export class InputOutput implements Unit {
             return;
         }
         for (let i = 0; i < this.#wordCount; i++) {
-            device.write(this.#bus.readMemory(gamma + i, device.name));
+            device.write(this.#bus.readMemory(device.name, i));
         }
     }
 
@@ -149,29 +97,10 @@ export class InputOutput implements Unit {
         return this.#bus.inserting && this.#bus.wordBlock !== "EIGHT" ? 1 : 8;
     }
 
-    /** The unit for this instruction, or undefined if the switch is OFF. */
-    #deviceFor(switchSetting: UnitSwitch): Device | undefined {
-        const number = this.#bus.instruction.unitNumber;
-        if (number === 0) {
-            return this.#selectedDevice(switchSetting);
-        }
-
-        const name = UNIT_NUMBERS.get(number);
-        if (name === undefined) {
-            throw new NotEmulated(
-                `There is no input-output unit number ${number.toString(16)}`,
-            );
-        }
-        return this.#devices.get(name);
-    }
-
-    #selectedDevice(switchSetting: UnitSwitch): Device | undefined {
-        return switchSetting === "OFF" ? undefined : this.#devices.get(switchSetting);
-    }
-
     /**
      * Eight words must start at the beginning of a tank: a cell number that is a
-     * multiple of 8. The manuals do not say what SEAC did otherwise.
+     * multiple of 8. SEAC allowed other cells, with odd results, but we do not do
+     * that yet. (1956 manual, section 4.8 f, page 64)
      */
     #requireStartOfTank(): void {
         const { gamma } = this.#bus.instruction;
