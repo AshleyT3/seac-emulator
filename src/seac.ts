@@ -1,7 +1,7 @@
 /**
  * SEAC, put together from its parts.
  *
- *     teletype, wire and tape drives
+ *             devices
  *                |
  *       selection circuits
  *                |
@@ -26,8 +26,10 @@ import { Bus } from "./bus.ts";
 import { ControlUnit } from "./control-unit.ts";
 import { ElectrostaticMemory } from "./electrostatic-memory.ts";
 import { InputOutput } from "./input-output.ts";
+import { DeviceCollection, InputOutputDevice } from "./input-output-devices.ts";
 import { ManualControl } from "./manual-control.ts";
 import { SelectionCircuits } from "./selection-circuits.ts";
+import { Teletype } from "./teletype.ts";
 
 export class Seac {
     readonly bus = new Bus();
@@ -38,7 +40,10 @@ export class Seac {
 
     readonly arithmetic = new ArithmeticUnit(this.bus);
 
-    readonly selection = new SelectionCircuits(this.bus);
+    readonly teletype = new Teletype();
+    readonly devices = new DeviceCollection(this.teletype, new InputOutputDevice("IN"));
+
+    readonly selection = new SelectionCircuits(this.bus, this.devices);
     readonly inputOutput = new InputOutput(this.bus, this.selection);
 
     constructor() {

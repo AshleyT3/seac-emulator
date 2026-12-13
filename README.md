@@ -43,7 +43,7 @@ file, and the parts only reach each other through the bus, as they did in the re
 | `electrostatic-memory.ts` | Cells 200 to 3FF, in cathode-ray tubes |
 | `input-output.ts` | Moves words between memory and the unit in use |
 | `selection-circuits.ts` | Chooses that unit: teletype, wire or tape |
-| `teletype.ts`, `magnetic-drive.ts` | The units |
+| `teletype.ts`, `input-output-devices.ts` | The units |
 | `word.ts`, `instruction.ts` | A word, and a word read as an instruction |
 | `assembler.ts` | Turns program text into words. SEAC had nothing like it |
 | `timing.ts` | How long each operation took |

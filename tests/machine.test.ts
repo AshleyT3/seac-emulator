@@ -4,14 +4,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BusEvent } from "../src/bus.ts";
 import { Instruction, Operation } from "../src/instruction.ts";
+import { InputOutputDevice } from "../src/input-output-devices.ts";
 import { Seac } from "../src/seac.ts";
 import { Word } from "../src/word.ts";
 import { pressStart } from "./helpers.ts";
 
 test("START on a cleared machine reads eight words into cells 000 to 007", () => {
     const seac = new Seac();
-    seac.selection
-        .drive("IN")
+    seac.devices
+        .get("IN")
         .load([1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n, 9n].map((n) => new Word(n)));
 
     seac.manual.start();
@@ -85,7 +86,7 @@ test("input waits for the keyboard and carries on with the next word typed", () 
 
     for (let n = 1; n <= 8; n++) {
         assert.equal(seac.manual.running, true);
-        seac.selection.teletype.type(`${n}-`);
+        seac.teletype.type(`${n}-`);
         seac.manual.run();
     }
     assert.equal(seac.bus.waiting, false);
@@ -95,7 +96,10 @@ test("input waits for the keyboard and carries on with the next word typed", () 
 
 test("an instruction can name the unit, in place of the switch", () => {
     const seac = new Seac();
-    // Output one word (beta is odd) to unit 06, the OUT drive.
+    const out = new InputOutputDevice("OUT");
+    seac.devices.add(out);
+
+    // Output one word (beta is odd) to unit 06, OUT.
     seac.bus.poke(
         0,
         Instruction.encode(0b001, 0b10_0000_0001, 0x20, 1, Operation.Output),
@@ -104,19 +108,46 @@ test("an instruction can name the unit, in place of the switch", () => {
     seac.manual.start();
     seac.manual.run();
 
-    assert.deepEqual(seac.selection.drive("OUT").words.map(String), ["00000000ABC-"]);
-    assert.deepEqual(seac.selection.teletype.paper, []);
+    assert.deepEqual(out.words.map(String), ["00000000ABC-"]);
+    assert.deepEqual(seac.teletype.paper, []);
 });
 
-test("reverse runs the wire back so that words can be read again", () => {
-    const drive = new Seac().selection.drive("IN");
-    drive.load([new Word(1n), new Word(2n)]);
-    drive.read();
-    drive.read();
-    drive.reverse(1);
-    assert.equal(drive.read()?.value, 2n);
-    drive.reverse(8);
-    assert.equal(drive.read()?.value, 1n);
+test("a unit with nothing connected halts SEAC, which goes on once it is turned", () => {
+    const seac = new Seac();
+    const reasons: string[] = [];
+    seac.bus.watch((event) => {
+        if (event.kind === "halt") {
+            reasons.push(event.reason);
+        }
+    });
+    seac.bus.poke(0, Instruction.encode(0, 1, 0x20, 1, Operation.Output));
+    seac.bus.poke(0x20, Word.parse("ABC"));
+    seac.selection.outputUnit = "PP1";
+    seac.manual.start();
+    seac.manual.run();
+    assert.equal(seac.manual.running, false);
+
+    seac.manual.printOut = "GAMMA";
+    seac.manual.start();
+    assert.equal(seac.manual.running, false);
+    assert.deepEqual(reasons, Array(2).fill("Nothing is connected to PP1"));
+
+    seac.manual.printOut = "NORMAL";
+    seac.selection.outputUnit = "TEL";
+    seac.manual.start();
+    seac.manual.run();
+    assert.deepEqual(seac.teletype.paper, ["00000000ABC "]);
+});
+
+test("reverse goes back so that words can be read again", () => {
+    const device = new InputOutputDevice("IN");
+    device.load([new Word(1n), new Word(2n)]);
+    device.read();
+    device.read();
+    device.reverse(1);
+    assert.equal(device.read()?.value, 2n);
+    device.reverse(8);
+    assert.equal(device.read()?.value, 1n);
 });
 
 test("HALT PHASE decides which instructions halt the machine", () => {

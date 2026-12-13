@@ -21,10 +21,10 @@ seac.bus.watch((event) => {
 });
 
 const program = assemble(readFileSync(file, "utf8"));
-seac.selection.drive("IN").load(program.map((line) => line.word));
+seac.devices.get("IN").load(program.map((line) => line.word));
 
 seac.manual.runHalt = "RUN";
 seac.manual.start();
 seac.manual.run();
 
-console.log(seac.selection.teletype.paper.join("\n"));
+console.log(seac.teletype.paper.join("\n"));

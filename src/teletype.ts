@@ -3,7 +3,7 @@
  */
 
 import { NotEmulated } from "./bus.ts";
-import type { Device } from "./selection-circuits.ts";
+import type { Device } from "./input-output-devices.ts";
 import { Word } from "./word.ts";
 
 export class Teletype implements Device {
@@ -34,7 +34,7 @@ export class Teletype implements Device {
     }
 
     /** Put a paper tape in the reader. SEAC reads it as if the words were typed. */
-    loadTape(words: Word[]): void {
+    load(words: readonly Word[]): void {
         this.#waiting = [...words];
     }
 

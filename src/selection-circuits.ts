@@ -1,33 +1,19 @@
 /**
  * The selection circuits. They connect SEAC to one input-output unit at a time: the
- * teletype, or one of the magnetic wire and tape drives.
+ * teletype, or one of the magnetic wire and tape units.
  *
  * An instruction can choose a unit by number. If it does not, the INPUT UNIT and
  * OUTPUT UNIT switches on the control panel decide.
  */
 
 import { NotEmulated, type Bus } from "./bus.ts";
-import { MagneticDrive } from "./magnetic-drive.ts";
-import { Teletype } from "./teletype.ts";
-import type { Word } from "./word.ts";
-
-/** Something SEAC can read from and write to. */
-export interface Device {
-    readonly name: string;
-    /** The next word, or undefined if there is none to read yet. */
-    read(): Word | undefined;
-    write(word: Word): void;
-    reverse(count: number): void;
-}
-
-export type UnitName =
-    "TEL" | "IN" | "OUT" | "PP1" | "PP2" | "PP3" | "PP4" | "H" | "I" | "J";
+import type { Device, DeviceCollection, DeviceName } from "./input-output-devices.ts";
 
 /** What the INPUT UNIT and OUTPUT UNIT switches can be set to. */
-export type UnitSwitch = UnitName | "OFF";
+export type UnitSwitch = DeviceName | "OFF";
 
 /** Each number has exactly two of its five binary digits set to 1. */
-const UNIT_NUMBERS: ReadonlyMap<number, UnitName> = new Map([
+const UNIT_NUMBERS: ReadonlyMap<number, DeviceName> = new Map([
     [0x03, "TEL"],
     [0x05, "IN"],
     [0x06, "OUT"],
@@ -45,28 +31,15 @@ export class SelectionCircuits {
     inputUnit: UnitSwitch = "IN";
     outputUnit: UnitSwitch = "TEL";
 
-    readonly teletype = new Teletype();
-
     #bus: Bus;
-    #devices = new Map<UnitName, Device>();
+    #devices: DeviceCollection;
 
-    constructor(bus: Bus) {
+    constructor(bus: Bus, devices: DeviceCollection) {
         this.#bus = bus;
-
-        for (const name of UNIT_NUMBERS.values()) {
-            this.#devices.set(
-                name,
-                name === "TEL" ? this.teletype : new MagneticDrive(name),
-            );
-        }
+        this.#devices = devices;
 
         // What manual control and the automonitor print goes to the OUTPUT UNIT.
         bus.connectPrinter((word) => this.#onSwitch(this.outputUnit)?.write(word));
-    }
-
-    /** One of the magnetic drives, for loading a program or looking at output. */
-    drive(name: Exclude<UnitName, "TEL">): MagneticDrive {
-        return this.#devices.get(name) as MagneticDrive;
     }
 
     /** The unit to read from, or undefined if the switch is OFF. */

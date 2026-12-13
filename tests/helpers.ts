@@ -38,7 +38,7 @@ export function seacWith(programFile: string): Seac {
     const seac = new Seac();
     const source = readFileSync(`programs/${programFile}`, "utf8");
 
-    seac.selection.drive("IN").load(assemble(source).map((line) => line.word));
+    seac.devices.get("IN").load(assemble(source).map((line) => line.word));
     seac.manual.runHalt = "RUN";
     return seac;
 }

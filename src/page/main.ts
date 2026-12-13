@@ -20,9 +20,9 @@ const status = find<HTMLElement>("#status");
 const panel = new ControlPanel(find<SVGElement>("#panel"), seac, (text) => {
     about.textContent = text;
 });
-const teletype = new TeletypeView(find("#teletype"), seac.selection.teletype);
+const teletype = new TeletypeView(find("#teletype"), seac.teletype);
 const activity = new Activity(find("#activity"), seac);
-new Library(find("#library"), seac.selection);
+new Library(find("#library"), seac);
 
 let haltReason = "";
 seac.bus.watch((event) => {

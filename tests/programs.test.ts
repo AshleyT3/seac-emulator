@@ -14,14 +14,14 @@ test("Triangular Numbers prints the same 100 values as the 2008 applet", () => {
     pressStart(seac);
 
     assert.deepEqual(
-        seac.selection.teletype.paper.map((line) => line.trim()),
+        seac.teletype.paper.map((line) => line.trim()),
         fixture("triangular-numbers-from-2008-applet.txt"),
     );
 });
 
 /** Type each number, and give what SEAC prints for it. */
 function answers(seac: Seac, numbers: string[]): string[][] {
-    const { teletype } = seac.selection;
+    const { teletype } = seac;
 
     return numbers.map((number) => {
         teletype.type(number);
@@ -65,17 +65,14 @@ function startKirschProgram(): Seac {
     pressStart(seac); // prints the sum of the program
     pressStart(seac); // asks for eight words
     for (const word of ["25", "1", "0B1A2BC2EC5", "20", "1", "F", "20000000000", "0"]) {
-        seac.selection.teletype.type(word);
+        seac.teletype.type(word);
     }
     return seac;
 }
 
 test("Kirsch's program loads, and its sum matches the 2008 applet", () => {
     const seac = startKirschProgram();
-    assert.deepEqual(seac.selection.teletype.paper.slice(0, 2), [
-        "00301018020 ",
-        "9E4159A7CDE ",
-    ]);
+    assert.deepEqual(seac.teletype.paper.slice(0, 2), ["00301018020 ", "9E4159A7CDE "]);
     assert.equal(seac.bus.waiting, true);
 });
 

@@ -8,7 +8,8 @@
 
 import { NotEmulated, type Bus, type Phase, type Unit } from "./bus.ts";
 import { Operation } from "./instruction.ts";
-import type { Device, SelectionCircuits } from "./selection-circuits.ts";
+import type { Device } from "./input-output-devices.ts";
+import type { SelectionCircuits } from "./selection-circuits.ts";
 
 export class InputOutput implements Unit {
     readonly name = "input-output";

@@ -29,6 +29,8 @@ const BOTTOM = 506;
 
 const LATER = "It is for three-address mode, which is not built yet.";
 
+const NOT_CONNECTED = "Nothing is connected to it.";
+
 const UNIT_POSITIONS: readonly Position<UnitSwitch>[] = [
     { value: "OFF", angle: -30, about: "No unit. SEAC waits if it needs one." },
     {
@@ -36,15 +38,15 @@ const UNIT_POSITIONS: readonly Position<UnitSwitch>[] = [
         angle: 0,
         about: "The teletype: keyboard, paper tape and printer.",
     },
-    { value: "IN", angle: 30, about: "The wire drive for loading programs." },
-    { value: "OUT", angle: 60, about: "The wire drive for recording results." },
-    { value: "PP1", angle: 90, about: "A magnetic tape or wire drive." },
-    { value: "PP2", angle: 120, about: "A magnetic tape drive." },
-    { value: "PP3", angle: 150, about: "A magnetic tape drive." },
-    { value: "PP4", angle: 180, about: "A magnetic tape drive." },
-    { value: "H", angle: 210, about: "A magnetic tape drive." },
-    { value: "I", angle: 240, about: "A magnetic tape drive." },
-    { value: "J", angle: 270, about: "A magnetic tape drive." },
+    { value: "IN", angle: 30, about: "The magnetic wire unit for loading programs." },
+    { value: "OUT", angle: 60, about: NOT_CONNECTED },
+    { value: "PP1", angle: 90, about: NOT_CONNECTED },
+    { value: "PP2", angle: 120, about: NOT_CONNECTED },
+    { value: "PP3", angle: 150, about: NOT_CONNECTED },
+    { value: "PP4", angle: 180, about: NOT_CONNECTED },
+    { value: "H", angle: 210, about: NOT_CONNECTED },
+    { value: "I", angle: 240, about: NOT_CONNECTED },
+    { value: "J", angle: 270, about: NOT_CONNECTED },
 ];
 
 export class ControlPanel {
@@ -352,7 +354,7 @@ export class ControlPanel {
                 { value: "3", angle: 60, about: columns },
                 { value: "4", angle: 90, about: columns },
             ],
-            (value) => (selection.teletype.columns = Number(value)),
+            (value) => (this.#seac.teletype.columns = Number(value)),
         );
 
         this.#addKnob(
@@ -428,7 +430,7 @@ export class ControlPanel {
     }
 
     #addBottomRow(): void {
-        const { manual, selection } = this.#seac;
+        const { manual } = this.#seac;
         const y = BOTTOM;
 
         this.#addButton(
@@ -488,7 +490,7 @@ export class ControlPanel {
             COLUMN[6],
             y + 8,
             "The teletype starts a new line.",
-            () => selection.teletype.reset(),
+            () => this.#seac.teletype.reset(),
         );
         drawLabel(this.#panel, ["PRINTER", "RESET"], COLUMN[6], y + 46);
 

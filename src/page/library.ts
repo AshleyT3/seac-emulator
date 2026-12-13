@@ -1,7 +1,7 @@
 /** The program library: choose a program, read it, change it, and load it. */
 
 import { assemble } from "../assembler.ts";
-import type { SelectionCircuits } from "../selection-circuits.ts";
+import type { Seac } from "../seac.ts";
 
 type LoadUnit = "IN" | "TEL";
 
@@ -35,7 +35,7 @@ export class Library {
     #unit: HTMLSelectElement;
     #result: HTMLElement;
 
-    constructor(section: HTMLElement, selection: SelectionCircuits) {
+    constructor(section: HTMLElement, seac: Seac) {
         const choice = section.querySelector<HTMLSelectElement>("[name=program]")!;
         const load = section.querySelector<HTMLButtonElement>(".load")!;
 
@@ -49,7 +49,7 @@ export class Library {
         choice.addEventListener("change", () => {
             void this.#open(PROGRAMS[choice.selectedIndex]);
         });
-        load.addEventListener("click", () => this.#load(selection));
+        load.addEventListener("click", () => this.#load(seac));
 
         void this.#open(PROGRAMS[0]);
     }
@@ -63,23 +63,19 @@ export class Library {
         this.#result.textContent = response.ok ? "" : `Cannot open ${file}.`;
     }
 
-    #load(selection: SelectionCircuits): void {
+    #load(seac: Seac): void {
         try {
             const words = assemble(this.#source.value).map(({ word }) => word);
             const unit = this.#unit.value as LoadUnit;
 
-            if (unit === "TEL") {
-                selection.teletype.loadTape(words);
-            } else {
-                selection.drive(unit).load(words);
-            }
+            seac.devices.get(unit).load(words);
 
             const ready =
                 words.length === 1
                     ? "1 word is ready"
                     : `${words.length} words are ready`;
             const reminder =
-                selection.inputUnit === unit ? "" : ` Turn INPUT UNIT to ${unit}.`;
+                seac.selection.inputUnit === unit ? "" : ` Turn INPUT UNIT to ${unit}.`;
             this.#result.textContent = `${ready} on ${unit}.${reminder}`;
         } catch (error) {
             this.#result.textContent = (error as Error).message;

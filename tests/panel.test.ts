@@ -12,7 +12,7 @@ const put = (seac: Seac, cell: number, word: Word | string): void =>
 
 test("INSTRUCTION on INSERT reads one word into cell 000, ready to be performed", () => {
     const seac = new Seac();
-    seac.selection.drive("IN").load([Word.parse("5"), Word.parse("6")]);
+    seac.devices.get("IN").load([Word.parse("5"), Word.parse("6")]);
     seac.manual.runHalt = "RUN"; // INSERT halts anyway
     seac.manual.instruction = "INSERT";
     pressStart(seac);
@@ -25,8 +25,8 @@ test("INSTRUCTION on INSERT reads one word into cell 000, ready to be performed"
 
 test("INSERT with WORD BLOCK on EIGHT reads eight words on top of each other", () => {
     const seac = new Seac();
-    seac.selection
-        .drive("IN")
+    seac.devices
+        .get("IN")
         .load([1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n].map((n) => new Word(n)));
     seac.manual.instruction = "INSERT";
     seac.bus.wordBlock = "EIGHT";
@@ -38,8 +38,8 @@ test("INSERT with WORD BLOCK on EIGHT reads eight words on top of each other", (
 
 test("INSTRUCTION on CLEAR reads eight words, and on HOLD repeats the instruction", () => {
     const seac = new Seac();
-    seac.selection
-        .drive("IN")
+    seac.devices
+        .get("IN")
         .load([1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n].map((n) => new Word(n)));
     seac.manual.instruction = "CLEAR";
     pressStart(seac);
@@ -85,7 +85,7 @@ test("the MEMORY switch moves every cell into one memory, and chooses what to cl
 
 test("WORD BLOCK on SINGLE reads only one word", () => {
     const seac = new Seac();
-    seac.selection.drive("IN").load([new Word(1n), new Word(2n)]);
+    seac.devices.get("IN").load([new Word(1n), new Word(2n)]);
     seac.bus.wordBlock = "SINGLE";
     pressStart(seac);
     assert.equal(seac.bus.peek(0).value, 1n);
@@ -103,12 +103,12 @@ test("PRINT OUT prints without doing anything else", () => {
     pressStart(seac);
     seac.manual.printOut = "GAMMA";
     pressStart(seac);
-    assert.deepEqual(seac.selection.teletype.paper, ["00000040055 ", "00000000ABC-"]);
+    assert.deepEqual(seac.teletype.paper, ["00000040055 ", "00000000ABC-"]);
 
     seac.bus.wordBlock = "EIGHT";
     pressStart(seac);
-    assert.equal(seac.selection.teletype.paper.length, 10);
-    assert.equal(seac.selection.teletype.paper.at(-1), "00000000007 ");
+    assert.equal(seac.teletype.paper.length, 10);
+    assert.equal(seac.teletype.paper.at(-1), "00000000007 ");
     assert.equal(seac.control.addressSelector.nextCell, 5, "SEAC is where it was");
 });
 
@@ -153,7 +153,7 @@ test("a unit switch on OFF makes SEAC wait until it is turned", () => {
     seac.selection.outputUnit = "TEL";
     seac.manual.run();
     assert.equal(seac.bus.waiting, false);
-    assert.equal(seac.selection.teletype.paper.length, 1);
+    assert.equal(seac.teletype.paper.length, 1);
 });
 
 test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => {
@@ -162,14 +162,14 @@ test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => 
     pressStart(seac);
     pressStart(seac);
     for (const word of ["25", "1", "0B1A2BC2EC5", "20", "1", "F", "20000000000", "0"]) {
-        seac.selection.teletype.type(word);
+        seac.teletype.type(word);
     }
-    seac.selection.teletype.columns = 3;
-    seac.selection.teletype.printLetters = false;
+    seac.teletype.columns = 3;
+    seac.teletype.printLetters = false;
     seac.manual.haltPhase = "NONE";
     seac.manual.run(1); // finishes reading the eight words
     seac.automonitor.switch = "BREAKPOINT";
-    seac.selection.teletype.reset();
+    seac.teletype.reset();
     for (let count = 0; seac.control.cell !== 0x219; count++) {
         assert.ok(count < 10_000, "never reached cell 219");
         seac.manual.run(1);
@@ -183,7 +183,7 @@ test("the automonitor prints the same lines as SEAC did on May 24, 1956", () => 
         "0    239238  B16C5B6E6 5  0000000001E",
     ]) {
         assert.ok(
-            seac.selection.teletype.paper.some((printed) => printed.trim() === line),
+            seac.teletype.paper.some((printed) => printed.trim() === line),
             line,
         );
     }

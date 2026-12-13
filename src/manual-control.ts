@@ -64,12 +64,14 @@ export class ManualControl {
         if (this.#running) {
             return;
         }
-        if (this.printOut !== "NORMAL") {
-            this.#printOut();
-            return;
-        }
-        this.#automonitor.onStart();
-        this.#running = true;
+        this.#haltIfNotEmulated(() => {
+            if (this.printOut !== "NORMAL") {
+                this.#printOut();
+                return;
+            }
+            this.#automonitor.onStart();
+            this.#running = true;
+        });
     }
 
     /** The CONTROL CLEAR button. With RUN-HALT on HALT, it also halts SEAC. (IV C) */
@@ -121,24 +123,30 @@ export class ManualControl {
             this.#control.addressSelector.startAtZero = this.address === "ZERO";
         }
 
-        try {
+        this.#haltIfNotEmulated(() => {
             this.#control.runPhase();
-        } catch (error) {
-            if (error instanceof NotEmulated) {
-                this.#halt(error.message);
+
+            if (this.#bus.waiting) {
                 return;
             }
-            throw error;
-        }
+            this.#automonitor.afterPhase(phase);
 
-        if (this.#bus.waiting) {
-            return;
-        }
-        this.#automonitor.afterPhase(phase);
+            const reason = this.#reasonToHalt(phase);
+            if (reason !== undefined) {
+                this.#halt(reason);
+            }
+        });
+    }
 
-        const reason = this.#reasonToHalt(phase);
-        if (reason !== undefined) {
-            this.#halt(reason);
+    /** If SEAC is asked for something this emulator does not do, halt and say what. */
+    #haltIfNotEmulated(action: () => void): void {
+        try {
+            action();
+        } catch (error) {
+            if (!(error instanceof NotEmulated)) {
+                throw error;
+            }
+            this.#halt(error.message);
         }
     }
 
