@@ -48,13 +48,15 @@
 ;         8. Enter 0<ENTER>. This is padding because it completes a SEAC 8 word read from the keyboard.
 ;
 ;
+; Kirsch first wrote the loader for cells 200-207, then corrected it by hand to 000-007
+; (img015.pdf, page 2).
 000,L0:005 00 820 01 0 ;Read in 8 words from medium 5 to starting cell 208 (Read in)
-001,L1:000 06 000 02 5 ;Add 8 to gamma of cell 200 for next read in (Read in)
-002,L2:000 07 000 03 D ;If cell 200 is still less than 00500B00000, goto 200 for next read in (Read in)
+001,L1:000 06 000 02 5 ;Add 8 to gamma of cell 000 for next read in (Read in)
+002,L2:000 07 000 03 D ;If cell 000 is still less than 00500B00000, goto 000 for next read in (Read in)
 003,L3:L5 L5 L1 L4 3 ; Added code: Move [005] to [001]. It is an instruction which READINs to [006]. 
-004,L4:003 01 016 08 F- ; Used to be at cell 003. Move down one for added move to prep for manual oper READIN. Output cell 205 to medium 3, halt, on run goto 208 (Print Stand e)
+004,L4:003 01 016 08 F- ; Used to be at cell 003. Move down one for added move to prep for manual oper READIN. Output cell 005 to medium 3, halt, on run goto 208 (Print Stand e)
 005,L5:003 01 L6 L2 0 ; This is a READIN single word to [006] which is moved into [001], so when code calls [001], it reads operresp into 006
-006,L6:000 00 020 00 0 ;constant 00000020000 to add to cell 200 as part of read-in loop above (Read in add K)
+006,L6:000 00 020 00 0 ;constant 00000020000 to add to cell 000 as part of read-in loop above (Read in add K)
 007,L7:005 00 b00 00 0 ;constant 00500B00000 for read-in loop compare above. (Read in compare K)
 208,L8:000 00 t1 L9 2 ; (Clear t1)
 209,L9:L8 t1 t1 L10 5 ; (Add to e cell)
