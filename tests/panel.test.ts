@@ -129,6 +129,20 @@ test("IN-OUT HALT gives up on an input, but only with INSTRUCTION off NORMAL", (
     assert.equal(seac.bus.waiting, true, "HOLD tries the same input again");
 });
 
+test("CONTROL CLEAR halts SEAC if RUN-HALT is on HALT", () => {
+    const seac = new Seac();
+    seac.manual.runHalt = "RUN";
+    pressStart(seac);
+    assert.equal(seac.bus.waiting, true);
+
+    seac.manual.clearControl();
+    assert.equal(seac.manual.running, true);
+
+    seac.manual.runHalt = "HALT";
+    seac.manual.clearControl();
+    assert.equal(seac.manual.running, false);
+});
+
 test("a unit switch on OFF makes SEAC wait until it is turned", () => {
     const seac = new Seac();
     put(seac, 0, Instruction.encode(0, 1, 0x10, 1, Operation.Output));

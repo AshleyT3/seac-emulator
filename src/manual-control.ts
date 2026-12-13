@@ -72,10 +72,14 @@ export class ManualControl {
         this.#running = true;
     }
 
-    /** The CONTROL CLEAR button. (IV C) */
+    /** The CONTROL CLEAR button. With RUN-HALT on HALT, it also halts SEAC. (IV C) */
     clearControl(): void {
         this.#control.clear();
         this.#automonitor.reset();
+
+        if (this.#running && this.runHalt === "HALT") {
+            this.#halt("CONTROL CLEAR was pressed, with RUN-HALT on HALT");
+        }
     }
 
     /** The MEMORY CLEAR button. It clears the memory chosen by the MEMORY switch. (IV B) */
