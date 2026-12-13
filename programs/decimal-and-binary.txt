@@ -1,0 +1,97 @@
+; Decimal to binary and back: two SEAC library routines of January 1952.
+;
+; Type a whole number in decimal. SEAC prints it in binary, as hexadecimal digits, then
+; turns that back into decimal and prints it again. Then it waits for another number.
+;
+;     you type       1954
+;     SEAC prints    000000007A2
+;     SEAC prints    00000001954
+;
+;  1. Put RUN-HALT on HALT. Press CONTROL CLEAR, then MEMORY CLEAR.
+;  2. Click Load, and put INPUT UNIT on IN.
+;  3. Put RUN-HALT on RUN and press START.
+;  4. Type a number of up to 11 decimal digits and press ENTER.
+;
+; The two routines are by Frances R. Froberger of the National Bureau of Standards, from
+; Technical Memorandum No. 3, January 15, 1952, with the corrections in No. 25, September
+; 12, 1952. Their comments are from the memoranda. c(i) is a decimal digit of the number:
+; c(0) is the last one.
+;
+; The memoranda give only the routines. The loader and the main program, in cells 000-007
+; and 020-024, were written for eSEAC in 2026.
+
+; The loader. Each instruction reads the next 8 words into memory.
+000: 000 000 010 001 READIN      ; Read 010-017
+001: 000 000 018 002 READIN      ; Read 018-01F
+002: 000 000 020 003 READIN      ; Read 020-027
+003: 000 000 100 004 READIN      ; Read 100-107
+004: 000 000 108 005 READIN      ; Read 108-10F
+005: 000 000 110 006 READIN      ; Read 110-117
+006: 000 000 118 020 READIN      ; Read 118-11F, then go to 020
+007: 000 000 000 000 0           ; not used
+
+; Constants. The library routines all expected to find these in the same cells.
+010: 00000 000000 -              ; -0
+011: 000 000 000 000 0           ; not used
+012: 000 000 000 000 0           ; not used
+013: 40000 000000 +              ; 1
+014: 000 000 000 000 0           ; not used
+015: 000 000 000 000 0           ; not used
+016: 04000 000000 +              ; 2^-4, for moving a number four places, which is one digit
+017: 000 000 000 000 0           ; not used
+018: 000 000 000 000 0           ; not used
+019: 000 000 000 000 0           ; not used
+01A: 00000 000001 +              ; 2^-42, the smallest number SEAC can hold
+01B: 000 000 000 000 0           ; not used
+01C: 000 000 000 000 0           ; not used
+01D: 000 000 000 000 0           ; not used
+01E: 000 000 000 000 0           ; not used
+01F: 000 000 000 000 0           ; not used
+
+; The main program. Each routine takes its number from 00D and leaves its answer there. When
+; it is done it goes to 00F, so first we put the instruction that should come next in 00F.
+020: 000 301 00D 021 READIN      ; Wait for a number to be typed
+021: 023 010 00F 100 ADD         ; Copy 023 to 00F, then go to decimal to binary
+022: 024 010 00F 110 ADD         ; Copy 024 to 00F, then go to binary to decimal
+023: 000 301 00D 022 PRINTOUT    ; Runs from 00F: print the binary, then go to 022
+024: 000 301 00D 020 PRINTOUT    ; Runs from 00F: print the decimal, then start again
+025: 000 000 000 000 0           ; not used
+026: 000 000 000 000 0           ; not used
+027: 000 000 000 000 0           ; not used
+
+; Decimal to binary. File Number S 5.
+100: 000 000 00A 101 CLEAR       ; Clear answer cell
+101: 01A 010 00C 102 ADD         ; 1 x 2^-42 to 00C
+102: 00D 10A 00B 103 LOGMULT     ; c(i) to 00B, i = 0, 1, ... 10
+103: 00B 00C 00E 104 MULTLOW     ; c(i) x 10^i x 2^-42 to 00E
+104: 00E 00A 00A 105 ADD         ; Sum of c(n) x 10^n to 00A, n = 0 to i
+105: 00D 016 00D 106 MULTHIGH    ; Shift (00D) 4 binary places right
+106: 010 00D 107 108 COMPAREABS  ; Conversion finished?
+107: 00C 109 00C 102 MULTLOW     ; 10^(i+1) to 00C
+108: 00A 010 00D 00F ADD         ; Binary number to 00D
+109: 00000 00000A +              ; 10 x 2^-42
+10A: 00000 00000F -              ; Extractor. The minus sign lets it handle negative numbers
+10B: 000 000 000 000 0           ; not used
+10C: 000 000 000 000 0           ; not used
+10D: 000 000 000 000 0           ; not used
+10E: 000 000 000 000 0           ; not used
+10F: 000 000 000 000 0           ; not used
+
+; Binary to decimal. File Number S 6. The memorandum has it in 100-10F too. Here it is moved
+; to 110-11F, which library routines were made for: every 10x in it became 11x.
+110: 00D 11D 112 11C COMPAREABS  ; |N| < 10^11?
+111: 00C 010 00D 00F ADD         ; Binary coded decimal number to 00D
+112: 00C 00C 00C 113 SUBTRACT    ; Clear answer cell
+113: 010 013 00E 114 ADD         ; 1 to 00E
+114: 00D 11E 00B 115 MULTHIGH    ; N(i+1) x 2^-42 to 00B, i = 0, 1, ... 10
+115: 11F 00B 00A 116 MULTLOW     ; 10 N(i+1) x 2^-42 to 00A
+116: 00D 00A 00A 117 SUBTRACT    ; (N(i) - 10 N(i+1)) x 2^-42 = c(i) x 2^-42
+117: 00E 00A 00A 118 DIVIDE      ; (c(i) / 2^-4i) x 2^-42 to 00A
+118: 00A 00C 00C 119 ADD         ; Sum of c(n) x 2^(4n-42) to 00C, n = 0 to i
+119: 00B 010 00D 11A ADD         ; N(i+1) x 2^-42 to 00D
+11A: 010 00D 11B 111 COMPAREABS  ; Conversion complete?
+11B: 00E 016 00E 114 MULTHIGH    ; 2^-4(i+1) to 00E
+11C: 000 301 00D 00F PRINTOUT -  ; Error halt
+11D: 01748 76E800 +              ; 10^11 x 2^-42
+11E: 06666 666667 +              ; p (= .1 rounded up in last place)
+11F: 00000 00000A +              ; 10 x 2^-42

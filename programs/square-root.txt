@@ -1,0 +1,117 @@
+; Square root: three SEAC library routines, 1952 and 1953.
+;
+; Type a number under 4. SEAC prints its square root, then waits for another number.
+;
+; SEAC has no decimal point to type. The first of the 11 digits is the whole number, and the
+; other ten are the decimal places:
+;
+;     you type       20000000000      2.0000000000
+;     SEAC prints    14142135624      1.4142135624
+;
+;  1. Put RUN-HALT on HALT. Press CONTROL CLEAR, then MEMORY CLEAR.
+;  2. Click Load, and put INPUT UNIT on IN.
+;  3. Put RUN-HALT on RUN and press START.
+;  4. Type all 11 digits and press ENTER.
+;
+; If the number is 4 or more, SEAC prints it back and halts. Press START to go on, and skip
+; the next number it prints. A negative number makes it run forever, because the square root
+; routine does not check for one, "to save space". To stop it, begin again at step 1.
+;
+; It guesses the root, x, then averages x with N/x to get a better guess, until the guess
+; stops changing. This is Newton's method.
+;
+; The routines are from Technical Memoranda of the National Bureau of Standards:
+;     No. 4,  January 10, 1952, by J. H. Levin and Lambert S. Joel: decimal to binary, and
+;             binary to decimal, with the corrections in No. 25, September 12, 1952
+;     No. 56, July 27, 1953, by Lambert S. Joel: fast square root
+; Their comments are from the memoranda, some shortened or reworded. c(i) is a decimal digit of
+; the number: c(0) is the first one.
+;
+; The memoranda give only the routines. The loader and the main program, in cells 000-007
+; and 11A-11E, were written for eSEAC in 2026.
+
+; The loader. Each instruction reads the next 8 words into memory.
+000: 000 000 010 001 READIN      ; Read 010-017
+001: 000 000 018 002 READIN      ; Read 018-01F
+002: 000 000 100 003 READIN      ; Read 100-107
+003: 000 000 108 004 READIN      ; Read 108-10F
+004: 000 000 110 005 READIN      ; Read 110-117
+005: 000 000 118 006 READIN      ; Read 118-11F
+006: 000 000 120 007 READIN      ; Read 120-127
+007: 000 000 128 11A READIN      ; Read 128-12F, then go to 11A
+
+; Constants. The library routines all expected to find these in the same cells.
+010: 00000 000000 -              ; -0
+011: 000 000 000 000 0           ; not used
+012: 000 000 000 000 0           ; not used
+013: 40000 000000 +              ; 1
+014: 20000 000000 +              ; 1/2
+015: 10000 000000 +              ; 1/4
+016: 04000 000000 +              ; 2^-4, for moving a number four places, which is one digit
+017: 000 000 000 000 0           ; not used
+018: 000 000 000 000 0           ; not used
+019: 000 000 000 000 0           ; not used
+01A: 00000 000001 +              ; 2^-42, the smallest number SEAC can hold
+01B: 000 000 000 000 0           ; not used
+01C: 00000 004000 +              ; 2^-28
+01D: 000 000 000 000 0           ; not used
+01E: 000 000 000 000 0           ; not used
+01F: 000 000 000 000 0           ; not used
+
+; Decimal to binary. File Number S 3.
+100: 00D 013 103 10B COMPAREABS  ; Is N < 4?
+101: 00D 016 008 107 MULTLOW     ; (008) = c(10-i) x 2^-4, the next digit
+102: 00D 016 00D 101 MULTHIGH    ; Shift the remaining digits of N
+103: 013 10A 009 108 SUBTRACT    ; (009) = tally = 9/10 ... 0
+104: 00E 10A 00E 102 MULTHIGHRND ; (00E) = partial result x 1/10
+105: 009 10A 109 106 COMPAREALG  ; Has 10th multiplication been executed?
+106: 009 10A 009 104 SUBTRACT    ; Modify (009)
+107: 008 00E 00E 105 ADD         ; (00E) = partial result + next digit
+108: 00D 016 00E 104 MULTLOW     ; (00E) = c(10) x 2^-4, the last digit
+109: 016 00E 00D 00F DIVIDE      ; Shift converted number
+10A: 06666 666666 +              ; 1/10
+10B: 000 301 00D 00F PRINTOUT -  ; Error stop and read-out
+10C: 000 000 000 000 0           ; not used
+10D: 000 000 000 000 0           ; not used
+10E: 000 000 000 000 0           ; not used
+10F: 000 000 000 000 0           ; not used
+
+; Square root. File Number S47. The memorandum has it in 100-109. Here it is moved to
+; 110-119, which library routines were made for: every 10x in it became 11x.
+110: 119 00D 114 111 COMPAREABS  ; Is 3/4 >= N?
+111: 015 00D 009 116 ADD         ; N + 2^-2 = x(0), if 3/4 >= N
+112: 00B 014 00E 115 MULTHIGH    ; 1/2 (N/x(i) - x(i)) to 00E
+113: 00C 009 00B 112 SUBTRACT    ; N/x(i) - x(i) to 00B
+114: 01C 00D 009 116 ADD         ; N + 2^-28 = x(0), if 3/4 < N
+115: 00E 009 009 118 ADD         ; x(i+1) to 009
+116: 009 00D 00C 113 DIVIDE      ; N/x(i) to 00C
+117: 010 009 00D 00F ADD         ; x(n) = square root of N, to 00D
+118: 01A 00E 116 117 COMPAREABS  ; 2^-42 >= the change in x(i)?
+119: 30000 000000 +              ; 3/4
+
+; The main program. Each routine takes its number from 00D and leaves its answer there. When
+; it is done it goes to 00F, so first we put the instruction that should come next in 00F.
+11A: 000 301 00D 11B READIN      ; Wait for a number to be typed
+11B: 11C 010 00F 100 ADD         ; Copy 11C to 00F, then go to decimal to binary
+11C: 11D 010 00F 110 ADD         ; Runs from 00F: copy 11D to 00F, then go to square root
+11D: 11E 010 00F 120 ADD         ; Runs from 00F: copy 11E to 00F, then go to binary to decimal
+11E: 000 301 00D 11A PRINTOUT    ; Runs from 00F: print the answer, then start again
+11F: 000 000 000 000 0           ; not used
+
+; Binary to decimal. File Number S 4. Moved from 100-10E to 120-12E.
+120: 00D 010 12C 125 LOGXFER     ; Extract sign of (00D) on 5 x 10^-11
+121: 016 00D 009 128 DIVIDE      ; (009) = sum of the digits so far, shifted
+122: 00B 00D 12D 129 COMPAREABS  ; Overflow?
+123: 00A 01A 00A 121 SUBTRACT    ; Modify (00A) = (9-i) x 2^-42
+124: 01A 00B 00C 127 MULTLOW     ; (00C) = N - c(0)
+125: 00D 12C 00B 122 ADD         ; (00B) = N + or - 5 x 10^-11, to round it
+126: 00C 12E 00C 123 MULTLOW     ; (00C) = 10^i N, less the digits already taken
+127: 12E 01A 00A 121 SUBTRACT    ; (00A) = tally
+128: 00C 12E 00D 12A MULTHIGH    ; (00D) = c(i) x 2^-42, the next digit
+129: 01A 00B 00D 124 MULTHIGH    ; (00D) = c(0) x 2^-42
+12A: 00D 009 00D 12B ADD         ; (00D) = sum of the digits so far
+12B: 010 00A 126 00F COMPAREABS  ; Has last digit been reached?
+12C: 00000 0000DC +              ; 5 x 10^-11
+12D: 000 301 00D 00F PRINTOUT -  ; Error: halt and read out
+12E: 00000 00000A +              ; 10 x 2^-42
+12F: 000 000 000 000 0           ; not used

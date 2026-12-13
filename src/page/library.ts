@@ -14,6 +14,16 @@ interface Program {
 const PROGRAMS: readonly Program[] = [
     { title: "Triangular Numbers", file: "triangular-numbers.txt", unit: "IN" },
     {
+        title: "Decimal to binary and back (Frances R. Froberger, 1952)",
+        file: "decimal-and-binary.txt",
+        unit: "IN",
+    },
+    {
+        title: "Square root (J. H. Levin and Lambert S. Joel, 1952-1953)",
+        file: "square-root.txt",
+        unit: "IN",
+    },
+    {
         title: "Coin toss game (Russell Kirsch, 1956)",
         file: "kirsch-ai.txt",
         unit: "IN",

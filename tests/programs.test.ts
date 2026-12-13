@@ -19,6 +19,42 @@ test("Triangular Numbers prints the same 100 values as the 2008 applet", () => {
     );
 });
 
+/** Type each number, and give what SEAC prints for it. */
+function answers(seac: Seac, numbers: string[]): string[][] {
+    const { teletype } = seac.selection;
+
+    return numbers.map((number) => {
+        teletype.type(number);
+        const alreadyPrinted = teletype.paper.length;
+        pressStart(seac);
+        return teletype.paper.slice(alreadyPrinted).map((line) => line.trim());
+    });
+}
+
+test("the 1952 library routines turn decimal into binary and back", () => {
+    const seac = seacWith("decimal-and-binary.txt");
+    pressStart(seac);
+
+    assert.deepEqual(answers(seac, ["1954", "0", "25-", "99999999999"]), [
+        ["000000007A2", "00000001954"],
+        ["00000000000", "00000000000"],
+        ["00000000019-", "00000000025-"],
+        ["0174876E7FF", "99999999999"],
+    ]);
+});
+
+test("the square root program is right to ten decimal places", () => {
+    const seac = seacWith("square-root.txt");
+    pressStart(seac);
+
+    assert.deepEqual(
+        answers(seac, ["20000000000", "30000000000", "05000000000", "00000000000"]),
+        [["14142135624"], ["17320508076"], ["07071067812"], ["00000000000"]],
+    );
+    assert.deepEqual(answers(seac, ["40000000000"]), [["40000000000"]]);
+    assert.equal(seac.manual.running, false, "4 is too large, so SEAC halts");
+});
+
 /**
  * Load Russell Kirsch's program and type the eight words it asks for. The values
  * are the ones used on the real SEAC, as far as its printout shows them.
