@@ -1,4 +1,7 @@
-/* The About page: a magazine page, in the same dark room as the emulator. */
+/*
+ * The pages to read, About SEAC and the coin toss game: magazine pages, in the same dark
+ * room as the emulator.
+ */
 
 body {
     display: block;
@@ -140,4 +143,42 @@ aside h2 {
     aside h2 {
         margin-top: 0;
     }
+}
+
+/* ---- Papers, on the coin toss page ---- */
+
+nav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.reading {
+    max-width: 44rem;
+}
+
+.sheets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (min-width: 700px) {
+    .sheets:not(.two) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.sheets figure {
+    margin: 0;
+}
+
+.sheets img,
+.wide img {
+    background: #fff;
+}
+
+.credit {
+    color: var(--quiet);
+    font-size: 0.9rem;
 }

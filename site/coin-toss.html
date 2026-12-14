@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Russell Kirsch’s coin toss game</title>
+        <meta
+            name="description"
+            content="Russell Kirsch’s own papers for the learning program he wrote for SEAC in 1954, and how it played."
+        />
+        <link rel="icon" href="images/lamp-on.gif" />
+        <meta name="theme-color" content="#111314" />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="about.css" />
+    </head>
+    <body>
+        <nav>
+            <a href="./#kirsch-ai">Play the game</a> <a href="about.html">About SEAC</a>
+        </nav>
+        <main>
+            <h1>Russell Kirsch’s coin toss game</h1>
+            <div class="reading">
+                <p>
+                    In October 1953, Claude Shannon described two machines playing each
+                    other at matching coins. At the National Bureau of Standards, Ralph
+                    Slutz thought SEAC could do the same. He wrote one player and
+                    Russell Kirsch wrote the other, and neither knew how the other’s
+                    worked.
+                </p>
+                <p>
+                    They met on January 18, 1954. After 10,000 tosses the two were only
+                    186 wins apart, too close to say which was better.
+                </p>
+                <p>
+                    Kirsch had modeled his player on the way an animal learns. It looks
+                    at the last four tosses from both sides and remembers what its
+                    opponent did next. The more often the same thing happens, the surer
+                    it gets. It can also forget, and it always leaves something to
+                    chance.
+                </p>
+                <p>
+                    Chance mattered. On June 3, 1954, it faced an opponent that copied
+                    SEAC’s own move from ten tosses before. That was further back than
+                    SEAC could see, and for 45,500 tosses it got nowhere. Then, by luck,
+                    it played the same side more than ten times in a row. Its opponent
+                    began copying that, and SEAC won every toss from then on.
+                </p>
+                <p>
+                    People played it too, and Kirsch wrote that they were surprised at
+                    how it seemed to learn what they were doing.
+                    <a href="./#kirsch-ai">See if it can learn you.</a>
+                </p>
+                <p>
+                    These are his own papers. On two of them he wrote “Bosco”, which
+                    seems to be his name for the program that learns. Choose any page to
+                    see it full size.
+                </p>
+            </div>
+            <h2>The plan</h2>
+            <figure class="wide">
+                <a href="images/coin-toss/flow-chart.jpg"
+                    ><img
+                        src="images/coin-toss/small/flow-chart.jpg"
+                        width="1800"
+                        height="1391"
+                        loading="lazy"
+                        alt="A hand-drawn flow chart of 19 numbered boxes joined by arrows, headed: I go first."
+                /></a>
+                <figcaption>
+                    The flow chart speaks for SEAC: “I go first”, “My move first”, “I am
+                    trying to match”.
+                </figcaption>
+            </figure>
+            <h2>The program</h2>
+            <div class="reading">
+                <p>
+                    Each line is one instruction. The columns α and β say where to find
+                    two numbers, γ where to put the result, δ where the next instruction
+                    is, and Op what to do. On the right, Kirsch noted what each line is
+                    for.
+                </p>
+                <p>
+                    He wrote it first with his own labels: C for instructions, K for
+                    constants, D for the starting values and t for temporary results.
+                </p>
+            </div>
+            <div class="sheets">
+                <figure>
+                    <a href="images/coin-toss/program-1.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-1.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 1 of the program with labels, written by hand in a table."
+                    /></a>
+                    <figcaption>Instructions</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-2.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-2.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 2 of the program with labels, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-3.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-3.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 3 of the program with labels, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-4.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-4.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 4 of the program with labels, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-5.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-5.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 5 of the program with labels, written by hand in a table."
+                    /></a>
+                    <figcaption>Constants</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-6.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-6.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 6 of the program with labels, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-7.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-7.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 7 of the program with labels, written by hand in a table."
+                    /></a>
+                    <figcaption>Starting values</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-8.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-8.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 8 of the program with labels, written by hand in a table."
+                    /></a>
+                    <figcaption>Temporary results</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/program-9.jpg"
+                        ><img
+                            src="images/coin-toss/small/program-9.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 9 of the program with labels, written by hand in a table."
+                    /></a>
+                </figure>
+            </div>
+            <div class="reading">
+                <p>
+                    Then he copied it out with the labels replaced by numbers, ready for
+                    SEAC. This is the program you can run here.
+                </p>
+            </div>
+            <div class="sheets">
+                <figure>
+                    <a href="images/coin-toss/cells-1.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-1.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 1 of the program with numbers, written by hand in a table."
+                    /></a>
+                    <figcaption>Instructions</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/cells-2.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-2.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 2 of the program with numbers, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/cells-3.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-3.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 3 of the program with numbers, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/cells-4.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-4.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 4 of the program with numbers, written by hand in a table."
+                    /></a>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/cells-5.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-5.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 5 of the program with numbers, written by hand in a table."
+                    /></a>
+                    <figcaption>Constants</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/cells-6.jpg"
+                        ><img
+                            src="images/coin-toss/small/cells-6.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Page 6 of the program with numbers, written by hand in a table."
+                    /></a>
+                </figure>
+            </div>
+            <h2>An opponent made to beat it</h2>
+            <div class="reading">
+                <p>
+                    In July 1954 Kirsch wrote an opponent that repeats the same 32
+                    tosses over and over. Every possible run of five appears in them
+                    exactly once. So whenever the last four tosses look familiar, the
+                    next one is always the opposite of last time. The more SEAC learned,
+                    the more it lost: 3,508 to 3,758, “with the animal losing
+                    decisively!”
+                    <a href="./#kirsch-ai-1954-opponent">Watch them play.</a>
+                </p>
+            </div>
+            <div class="sheets two">
+                <figure>
+                    <a href="images/coin-toss/opponent.jpg"
+                        ><img
+                            src="images/coin-toss/small/opponent.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="A handwritten page headed: Routine to play Bosco and generate all 5 bit combinations once before repeating."
+                    /></a>
+                    <figcaption>
+                        July 8, 1954. The 32 tosses are written out at the bottom.
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/opponent-printed.jpg"
+                        ><img
+                            src="images/coin-toss/small/opponent-printed.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="Four lines of typed numbers, signed R. A. Kirsch."
+                    /></a>
+                    <figcaption>
+                        July 7, 1954. The same routine, printed by SEAC’s teletype.
+                    </figcaption>
+                </figure>
+            </div>
+            <h2>SEAC at work</h2>
+            <div class="reading">
+                <p>
+                    On May 24, 1956, Kirsch had SEAC print every step while a person
+                    played against it. Each line shows where the instruction is, the
+                    instruction itself, and its result. SEAC’s teletype printed a period
+                    for D and a space for F.
+                </p>
+            </div>
+            <div class="sheets two">
+                <figure>
+                    <a href="images/coin-toss/printout-1.jpg"
+                        ><img
+                            src="images/coin-toss/small/printout-1.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="A signed page of typed numbers, headed: Automonitor prints of Bosco with manual opponent."
+                    /></a>
+                    <figcaption>
+                        “Automonitor prints of Bosco with manual opponent.”
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a href="images/coin-toss/printout-2.jpg"
+                        ><img
+                            src="images/coin-toss/small/printout-2.jpg"
+                            width="800"
+                            height="1035"
+                            loading="lazy"
+                            alt="A page filled with three columns of typed numbers."
+                    /></a>
+                </figure>
+            </div>
+            <h2>In his own words</h2>
+            <div class="reading">
+                <p>
+                    Kirsch told the whole story in a talk at the Bureau on July 30,
+                    1954:
+                    <a href="images/coin-toss/kirsch-1954-paper.pdf"
+                        >Experiments With a Computer Learning Routine</a
+                    >
+                    (9 pages).
+                </p>
+                <p class="credit">
+                    All papers: Russell A. Kirsch, National Bureau of Standards,
+                    1954–1956.
+                </p>
+            </div>
+        </main>
+    </body>
+</html>
