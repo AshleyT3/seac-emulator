@@ -11,11 +11,12 @@ import { Operation } from "../instruction.ts";
 import type { Seac } from "../seac.ts";
 import {
     addButton,
-    addToggle,
     Knob,
     Lamp,
     type Explain,
     type Position,
+    type Switch,
+    Toggle,
 } from "./controls.ts";
 import { draw, drawLabel } from "./svg.ts";
 
@@ -54,6 +55,10 @@ export class ControlPanel {
     #panel: SVGElement;
     #explain: Explain;
     #lamps: { lamp: Lamp; isLit: () => boolean }[] = [];
+    #switches: Map<string, Switch> = new Map();
+
+    /** Where each switch was when the page opened. */
+    #start: Map<string, string> = new Map();
 
     constructor(panel: SVGElement, seac: Seac, explain: Explain) {
         this.#seac = seac;
@@ -68,6 +73,26 @@ export class ControlPanel {
         this.#addBottomRow();
         this.#addName();
         this.refresh();
+
+        for (const [name, { value }] of this.#switches) {
+            this.#start.set(name, value);
+        }
+    }
+
+    /** Where a switch is now, such as "NORMAL" for "HALT PHASE". */
+    position(name: string): string {
+        return this.#find(name).value;
+    }
+
+    turn(name: string, value: string): void {
+        this.#find(name).turnTo(value);
+    }
+
+    /** Put every switch back where it was when the page opened. */
+    resetSwitches(): void {
+        for (const [name, value] of this.#start) {
+            this.turn(name, value);
+        }
     }
 
     /** Light the lamps that should be lit now. */
@@ -457,7 +482,7 @@ export class ControlPanel {
             isLit: () => manual.running,
         });
 
-        addToggle(this.#panel, {
+        const runHalt = new Toggle(this.#panel, {
             name: "RUN-HALT",
             x: COLUMN[2],
             y,
@@ -470,6 +495,7 @@ export class ControlPanel {
                     : "SEAC halts after each instruction.",
             onFlip: (value) => (manual.runHalt = value === "RUN" ? "RUN" : "HALT"),
         });
+        this.#switches.set("RUN-HALT", runHalt);
 
         this.#addLamp(["CHECK HALT"], COLUMN[5], y - 30, {
             about: "Lit when SEAC halts on a memory error. This memory makes none.",
@@ -533,7 +559,7 @@ export class ControlPanel {
         onTurn: (value: Value) => void,
     ): void {
         const explain = this.#explain;
-        new Knob<Value>(this.#panel, {
+        const knob = new Knob<Value>(this.#panel, {
             title,
             x,
             y,
@@ -542,6 +568,15 @@ export class ControlPanel {
             explain,
             onTurn,
         });
+        this.#switches.set(title.join(" "), knob);
+    }
+
+    #find(name: string): Switch {
+        const found = this.#switches.get(name);
+        if (found === undefined) {
+            throw new Error(`The panel has no switch named ${name}`);
+        }
+        return found;
     }
 
     #addButton(

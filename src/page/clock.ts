@@ -1,9 +1,12 @@
-/** Runs SEAC at the speed the visitor chooses, a little each time the screen is drawn. */
+/**
+ * Runs SEAC at the speed the visitor chooses, a little each time the screen is drawn. Or
+ * SEAC stands still, and the visitor moves it on one step at a time.
+ */
 
 import type { Seac } from "../seac.ts";
 import { millisecondsFor } from "../timing.ts";
 
-export type Speed = "slow" | "real" | "fast";
+export type Speed = "step" | "slow" | "real" | "fast";
 
 const SLOW_MILLISECONDS_PER_PHASE = 700;
 const FAST_PHASES_PER_FRAME = 100_000;
@@ -45,6 +48,13 @@ export class Clock {
         }
 
         switch (this.speed) {
+            case "step":
+                // A word the visitor types finishes the phase that was waiting for it.
+                if (this.#seac.bus.waiting) {
+                    manual.run(1);
+                }
+                break;
+
             case "slow":
                 if (this.#owed >= SLOW_MILLISECONDS_PER_PHASE) {
                     manual.run(1);
@@ -62,6 +72,31 @@ export class Clock {
                 this.#owed = 0;
                 break;
         }
+    }
+
+    /** Run one phase. If SEAC is halted, this presses START first. */
+    stepPhase(): void {
+        const { manual } = this.#seac;
+
+        this.speed = "step";
+        if (!this.#isPrinting()) {
+            manual.start();
+            manual.run(1);
+        }
+    }
+
+    /** Run until this instruction is done. If SEAC is between instructions, do the next. */
+    stepInstruction(): void {
+        const { bus, control, manual } = this.#seac;
+
+        do {
+            this.stepPhase();
+        } while (
+            manual.running &&
+            !bus.waiting &&
+            !this.#isPrinting() &&
+            control.phase !== 1
+        );
     }
 
     #runFast(): void {

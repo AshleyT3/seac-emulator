@@ -47,6 +47,55 @@
 ;         7. Value to be determined. Enter 20000000000<ENTER> for 0.5 for now.
 ;         8. Enter 0<ENTER>. This is padding because it completes a SEAC 8 word read from the keyboard.
 ;
+; Added in 2026:
+;
+;  Step 10 can be skipped. The eight words are also on a tape of their own, "the starting
+;  values". Load it onto TEL, and SEAC reads them from there. On that tape the seventh word
+;  is 6984A638782, for a "time constant" of 2 tosses. Kirsch's paper of 1954 tells of that
+;  one. With 20000000000, as in step 10, SEAC learns the wrong way around: it guesses what
+;  you did not do.
+;
+;  To play, type 1 for heads or 0 for tails. SEAC wins when its guess was the same:
+;
+;    2C9  SEAC's guess, made before you type
+;    2CA  your toss
+;    2CB  tosses so far
+;    2CC  SEAC's wins
+;    2CD  your wins
+;    2CE  SEAC's wins minus yours
+;
+;  A minus after an instruction means that SEAC halts there, if HALT PHASE is on BREAKPOINT.
+;  Press START to go on:
+;
+;    004  after the first word is printed
+;    20C  after the sum is printed
+;    213  after the memory for learning is cleared
+;    2CF  after a decimal number is turned into binary, or back
+;    219  every toss, when SEAC's guess is made
+;    268  every toss after the first 10, when SEAC has learned from the last one
+;    274  every toss after the first 10, when SEAC has chosen its next guess
+;    261  after forgetting a little, every 32 tosses with these starting values
+;    245  when the game is over
+;
+;  With HALT PHASE on NORMAL, SEAC halts only after printing: at 004, 20C and 245. That is
+;  the best way to play.
+;
+; How the opponent plugs in:
+;
+;  Kirsch's game runs from 208 on and expects an opponent at cell 001. In each round it
+;  puts "go to 21A" in 002 and SEAC's move in 007, then goes to 001. The opponent puts its
+;  move in 006 and goes to 002. Only the last binary digit of 006 counts, 0 or 1.
+;
+;  In 2008, cells 003 to 005 were changed so that a person can be the opponent. 003 copies
+;  005 to 001, and from then on 001 reads a move from the teletype into 006. Kirsch's own
+;  cells were:
+;
+;    003: 003 01 016 08 F-   print the stored sum in 005, halt, then go to 208
+;    004: 000 00 000 00 0    not used
+;    005: 000 00 000 00 0    the stored sum
+;
+;  With his cells alone, nothing changes 006, so the opponent always plays 0. His
+;  opponent of July 1954 was a separate routine, loaded into cells 000 to 00F.
 ;
 ; Kirsch first wrote the loader for cells 200-207, then corrected it by hand to 000-007
 ; (img015.pdf, page 2).
@@ -76,7 +125,7 @@
 217,L23:Q1 Q1 t9 L33 3 ; (Put Q1 into operand ???)
 218,L24:K8 K8 008 L25 3 ; (Setup entrance)
 219,L25:t2 t2 01c 01 3- ; (Send ans & EXIT)
-21A,L26:018 K4 t3 L27 3 ; (Main entrance store or?)
+21A,L26:018 K4 t3 L27 3 ; (Main entrance store or?) Takes the opponent's move from 006.
 21B,L27:t4 K4 t4 L28 5 ; (Main tally)
 21C,L28:t2 t3 L31 L29 D ; (Compare my ? With O.R?)
 21D,L29:t3 t2 L31 L30 D ;

@@ -1,0 +1,19 @@
+; Starting values for Russell Kirsch's coin toss game. SEAC reads these eight words from
+; the teletype, so load them onto TEL. To play another kind of game, change them first.
+;
+; The first and the fourth are decimal numbers. The others are hexadecimal.
+
+2C0: 00000 000010   ; The game ends when one side is 10 ahead.
+2C1: 12345 678901   ; SEAC's first 10 guesses. It uses the last binary digit first.
+2C2: 0B1A2 BC2EC5   ; For making random numbers: 5^17.
+2C3: 00000 000010   ; Print the score every 10 tosses.
+2C4: 00000 000001   ; 1: look only at your tosses. 0: look at SEAC's guesses too.
+2C5: 00000 00000F   ; Look at the last 4 tosses. F is 1111 in binary, a 1 for each.
+2C6: 6984A 638782   ; How fast SEAC forgets: e^(1/2), or 1.6487.
+2C7: 00000 000000   ; Not used.
+
+; In May 1956, Kirsch ran the game with 25 in the first word and 20 in the fourth. The
+; third and sixth words here are the same as his. A printout from SEAC shows these four.
+;
+; His paper of 1954 tells of "time constants" of 2, 4 and 30 tosses. The seventh word is
+; for 2. For 4, use 522D78F0FA0. For 30, use 422B5669024.

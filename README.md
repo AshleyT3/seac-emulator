@@ -14,7 +14,7 @@ You need [Node.js](https://nodejs.org) 24 or later.
     npm install
     npm start
 
-Then open <http://localhost:8000> and follow "Run your first program".
+Then open <http://localhost:8000> and press "Set it up for me".
 
 `npm start` first makes the website in `dist/`. It only removes the TypeScript types, so the
 scripts there read the same as the ones in `src/`.

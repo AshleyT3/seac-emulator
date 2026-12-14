@@ -2,6 +2,12 @@
 
 import { draw, drawImage, drawLabel } from "./svg.ts";
 
+/** A switch that the page can look at and move, as well as the visitor. */
+export interface Switch {
+    readonly value: string;
+    turnTo(value: string): void;
+}
+
 /** Called with a few words about a control when someone uses it or points at it. */
 export type Explain = (text: string) => void;
 
@@ -35,7 +41,7 @@ const STEP_FOR_KEY: Record<string, number> = {
  * A knob. Click a label to turn to it, or click the knob to turn it one step (hold Shift
  * to turn it back). With the keyboard, use the arrow keys.
  */
-export class Knob<Value extends string> {
+export class Knob<Value extends string> implements Switch {
     #options: KnobOptions<Value>;
     #group: SVGGElement;
     #image: SVGImageElement;
@@ -80,14 +86,23 @@ export class Knob<Value extends string> {
         return this.#options.positions[this.#index].value;
     }
 
+    turnTo(value: string): void {
+        this.#set(this.#options.positions.findIndex((to) => to.value === value));
+    }
+
+    /** The visitor turns it. */
     turn(index: number): void {
+        this.#set(index);
+        this.#explain();
+    }
+
+    #set(index: number): void {
         if (index < 0 || index >= this.#options.positions.length) {
             return;
         }
         this.#index = index;
         this.#show();
         this.#options.onTurn(this.value);
-        this.#explain();
     }
 
     #drawPosition(
@@ -182,45 +197,71 @@ export interface ToggleOptions {
     onFlip(value: string): void;
 }
 
-/** Draw a toggle switch. It starts in the up position. */
-export function addToggle(panel: SVGElement, options: ToggleOptions): void {
-    const { name, x, y, up, down } = options;
-    let value = up;
+/** A toggle switch. It starts in the up position. */
+export class Toggle implements Switch {
+    #options: ToggleOptions;
+    #group: SVGGElement;
+    #image: SVGImageElement;
+    #value: string;
 
-    drawLabel(panel, [up], x, y - 36, "title");
-    drawLabel(panel, [down], x, y + 46, "title");
+    constructor(panel: SVGElement, options: ToggleOptions) {
+        const { name, x, y, up, down } = options;
 
-    const group = draw(panel, "g", {
-        class: "control",
-        role: "switch",
-        tabindex: 0,
-        "aria-label": `${name}: ${down}`,
-    });
-    draw(group, "rect", {
-        x: x - 26,
-        y: y - 50,
-        width: 52,
-        height: 100,
-        class: "target",
-    });
-    const image = drawImage(group, "toggle-up.gif", x, y, 33, 60);
+        this.#options = options;
+        this.#value = up;
 
-    const explain = (): void =>
-        options.explain(`${name} is on ${value}. ${options.about(value)}`);
-    const show = (): void => {
-        image.setAttribute("href", `images/toggle-${value === up ? "up" : "down"}.gif`);
-        group.setAttribute("aria-checked", String(value === down));
-    };
+        drawLabel(panel, [up], x, y - 36, "title");
+        drawLabel(panel, [down], x, y + 46, "title");
 
-    group.addEventListener("pointerenter", explain);
-    group.addEventListener("focus", explain);
-    onUse(group, () => {
-        value = value === up ? down : up;
-        show();
-        options.onFlip(value);
-        explain();
-    });
-    show();
+        this.#group = draw(panel, "g", {
+            class: "control",
+            role: "switch",
+            tabindex: 0,
+            "aria-label": `${name}: ${down}`,
+        });
+        draw(this.#group, "rect", {
+            x: x - 26,
+            y: y - 50,
+            width: 52,
+            height: 100,
+            class: "target",
+        });
+        this.#image = drawImage(this.#group, "toggle-up.gif", x, y, 33, 60);
+
+        this.#group.addEventListener("pointerenter", () => this.#explain());
+        this.#group.addEventListener("focus", () => this.#explain());
+        onUse(this.#group, () => {
+            this.turnTo(this.#value === up ? down : up);
+            this.#explain();
+        });
+        this.#show();
+    }
+
+    get value(): string {
+        return this.#value;
+    }
+
+    turnTo(value: string): void {
+        this.#value = value;
+        this.#show();
+        this.#options.onFlip(value);
+    }
+
+    #show(): void {
+        const { up, down } = this.#options;
+
+        this.#image.setAttribute(
+            "href",
+            `images/toggle-${this.#value === up ? "up" : "down"}.gif`,
+        );
+        this.#group.setAttribute("aria-checked", String(this.#value === down));
+    }
+
+    #explain(): void {
+        const { name, about, explain } = this.#options;
+
+        explain(`${name} is on ${this.#value}. ${about(this.#value)}`);
+    }
 }
 
 /** A lamp. */

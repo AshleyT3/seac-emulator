@@ -60,6 +60,9 @@ export class TeletypeView {
         volume.addEventListener("input", setVolume);
         setVolume();
 
+        // Keep the newest line in sight when the paper gets shorter.
+        new ResizeObserver(() => this.#showEnd()).observe(this.#paper);
+
         section.querySelector(".tear")!.addEventListener("click", () => {
             teletype.paper.length = 0;
             teletype.reset();
@@ -70,6 +73,11 @@ export class TeletypeView {
     /** True while it is typing. SEAC waits for it. */
     get busy(): boolean {
         return this.#typist.busy;
+    }
+
+    /** Type everything that is left, all at once. */
+    finish(): void {
+        this.#typist.finish();
     }
 
     /** Beside the keyboard, say which word SEAC is waiting for, if it is. */
@@ -98,7 +106,11 @@ export class TeletypeView {
                 .split("\n")
                 .slice(-LINES_SHOWN)
                 .join("\n");
-            this.#paper.scrollTop = this.#paper.scrollHeight;
+            this.#showEnd();
         }
+    }
+
+    #showEnd(): void {
+        this.#paper.scrollTop = this.#paper.scrollHeight;
     }
 }

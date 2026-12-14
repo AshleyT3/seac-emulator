@@ -68,15 +68,11 @@ main {
 @media (min-width: 1340px) {
     main {
         grid-template-columns: minmax(800px, 1fr) minmax(24rem, 30rem);
-        grid-template-rows: auto auto auto auto 1fr;
-    }
-
-    #first {
-        grid-column: 1 / -1;
+        grid-template-rows: auto auto auto 1fr;
     }
 
     .columns {
-        grid-row: 2 / 6;
+        grid-row: 1 / 5;
         grid-column: 2;
         align-content: start;
     }
@@ -84,29 +80,6 @@ main {
     #program {
         align-self: start;
     }
-}
-
-/* ---- The first program ---- */
-
-#first {
-    padding: 0.6rem 0.9rem;
-}
-
-#first h2 {
-    margin: 0;
-}
-
-#first ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 2.2rem;
-    margin: 0.2rem 0;
-    padding-left: 1.2rem;
-}
-
-#first p {
-    margin: 0;
-    font-size: 0.9rem;
 }
 
 /* ---- The control panel ---- */
@@ -326,6 +299,8 @@ input {
 }
 
 #program td {
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: Consolas, "Courier New", monospace;
 }
 
@@ -485,6 +460,102 @@ fieldset label {
     display: none;
 }
 
+/* ---- The program library ---- */
+
+#library h3 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: 0.95rem;
+}
+
+#library > label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+#library > label select {
+    flex: 1;
+    min-width: 0;
+}
+
+#library p {
+    margin: 0.3rem 0;
+}
+
+.set-up {
+    align-self: start;
+    font-weight: 600;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+}
+
+.steps li {
+    position: relative;
+    padding: 0.15rem 0.4rem 0.15rem 1.6rem;
+    border-radius: 4px;
+}
+
+.steps li::before {
+    position: absolute;
+    left: 0.4rem;
+}
+
+.steps .done {
+    color: #5c6166;
+}
+
+.steps .done::before {
+    content: "✓";
+}
+
+.steps .fold button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted;
+    cursor: pointer;
+}
+
+.steps [aria-current] {
+    background: var(--next);
+}
+
+.steps [aria-current]::before {
+    content: "→";
+}
+
+.watch {
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.watch caption {
+    margin: 0.6rem 0 0.1rem;
+    font-size: 0.95rem;
+    font-weight: bold;
+    text-align: left;
+}
+
+.watch td {
+    height: 1.6rem;
+    padding: 0 0.9rem 0 0;
+}
+
+details {
+    margin-top: 0.6rem;
+}
+
+summary {
+    cursor: pointer;
+}
+
 textarea {
     display: block;
     width: 100%;
@@ -521,8 +592,8 @@ textarea {
     main {
         flex: 1;
         min-height: 0;
-        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 0.72fr);
-        grid-template-rows: auto auto auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 0.82fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
     }
 
     .notes {
@@ -531,7 +602,7 @@ textarea {
 
     #program,
     .columns {
-        grid-row: 2 / 5;
+        grid-row: 1 / 4;
         align-self: stretch;
         min-height: 0;
     }
@@ -541,7 +612,7 @@ textarea {
     }
 
     #memory {
-        grid-row: 4;
+        grid-row: 3;
         grid-column: 1;
         min-height: 0;
         padding: 0.5rem 0.9rem;
@@ -567,27 +638,40 @@ textarea {
         flex-direction: column;
     }
 
-    .columns section {
+    /* The library takes the height it needs, and the paper gets the rest. */
+    #teletype {
         flex: 1 1 0;
-        min-height: 0;
+        min-height: 21rem;
     }
 
-    /* A little more for the paper. */
-    .columns #teletype {
-        flex-grow: 1.35;
+    #library {
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #library > * {
+        flex: none;
     }
 
     /* These take up whatever height is left. */
     .listing,
     .dump,
-    .paper,
-    textarea {
+    .paper {
         flex: 1 1 0;
         height: auto;
         min-height: 0;
     }
+}
 
-    textarea {
-        resize: none;
+/* Not quite so wide: smaller words in memory, so that all eight fit. */
+@media (min-width: 1800px) and (max-width: 2050px) {
+    .dump table {
+        min-width: 0;
+        font-size: 0.8rem;
+    }
+
+    .dump :is(td, th) {
+        padding: 0 0.35rem;
     }
 }

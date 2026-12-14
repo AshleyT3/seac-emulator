@@ -14,6 +14,8 @@ export interface Device {
     readonly name: DeviceName;
     /** Put in words for SEAC to read, in place of any that were there. */
     load(words: readonly Word[]): void;
+    /** How many words it holds that SEAC has not read yet. */
+    readonly wordsWaiting: number;
     /** The next word, or undefined if there is none to read yet. */
     read(): Word | undefined;
     write(word: Word): void;
@@ -40,6 +42,10 @@ export class InputOutputDevice implements Device {
     /** Everything on it, whether read yet or not. */
     get words(): readonly Word[] {
         return this.#words;
+    }
+
+    get wordsWaiting(): number {
+        return this.#words.length - this.#position;
     }
 
     read(): Word | undefined {

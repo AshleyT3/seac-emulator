@@ -13,32 +13,13 @@
             <h1>eSEAC</h1>
             <p>
                 SEAC, the Standards Eastern Automatic Computer, ran from 1950 to 1964.
-                This is its control panel, and the switches work. A few are for SEAC's
-                three-address mode, which is not built yet.
+                This is its control panel, and the switches work.
+                <b>New here?</b> Choose a program in the program library, press
+                <b>Set it up for me</b>, then follow the steps.
             </p>
         </header>
 
         <main>
-            <section id="first">
-                <h2>Run your first program</h2>
-                <ol>
-                    <li>
-                        In the program library, press <b>Load</b> for Triangular
-                        Numbers.
-                    </li>
-                    <li>
-                        On the panel, press <b>CONTROL CLEAR</b>, then
-                        <b>MEMORY CLEAR</b>.
-                    </li>
-                    <li>Flip the toggle switch from HALT to <b>RUN</b>.</li>
-                    <li>Press <b>START</b>.</li>
-                </ol>
-                <p>
-                    The teletype prints 1, then 1 + 2, then 1 + 2 + 3, and so on: 100
-                    numbers, all in hexadecimal. To run it again, start from step 1.
-                </p>
-            </section>
-
             <div id="console">
                 <svg
                     id="panel"
@@ -110,21 +91,38 @@
                         >Program
                         <select name="program"></select
                     ></label>
-                    <textarea
-                        spellcheck="false"
-                        aria-label="The program, which you can change"
-                    ></textarea>
-                    <div>
-                        <label>
-                            Load onto
-                            <select name="unit">
-                                <option value="IN">IN, a magnetic wire</option>
-                                <option value="TEL">TEL, a paper tape</option>
-                            </select>
-                        </label>
-                        <button class="load">Load</button>
-                    </div>
+                    <p class="about"></p>
+                    <button type="button" class="set-up">Set it up for me</button>
+                    <h3>How to run it</h3>
+                    <ol class="steps"></ol>
                     <p class="result" role="status"></p>
+                    <table class="watch" hidden>
+                        <caption>
+                            Watch
+                        </caption>
+                        <tbody></tbody>
+                    </table>
+                    <details>
+                        <summary>Show the program</summary>
+                        <label class="tape"
+                            >Tape
+                            <select name="tape"></select
+                        ></label>
+                        <textarea
+                            spellcheck="false"
+                            aria-label="The program, which you can change"
+                        ></textarea>
+                        <div>
+                            <label>
+                                Load onto
+                                <select name="unit">
+                                    <option value="IN">IN, a magnetic wire</option>
+                                    <option value="TEL">TEL, a paper tape</option>
+                                </select>
+                            </label>
+                            <button type="button" class="load">Load</button>
+                        </div>
+                    </details>
                 </section>
             </div>
 
@@ -172,6 +170,15 @@
                 </ol>
                 <fieldset>
                     <legend>Speed</legend>
+                    <label>
+                        <input type="radio" name="speed" value="step" />
+                        One step at a time
+                    </label>
+                    <button type="button" id="step-phase">Phase step</button>
+                    <button type="button" id="step-instruction">
+                        Instruction step
+                    </button>
+                    <br />
                     <label>
                         <input type="radio" name="speed" value="slow" />
                         Slow enough to watch

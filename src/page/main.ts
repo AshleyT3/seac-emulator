@@ -24,7 +24,7 @@ const teletype = new TeletypeView(find("#teletype"), seac.teletype);
 const clock = new Clock(seac, () => teletype.busy);
 const program = new ProgramView(find("#program"), seac, () => teletype.busy);
 const memory = new MemoryView(find("#memory"), seac);
-new Library(find("#library"), seac);
+const library = new Library(find("#library"), seac, panel, () => teletype.finish());
 
 let haltReason = "";
 seac.bus.watch((event) => {
@@ -39,6 +39,9 @@ function describeStatus(): string {
     }
     if (seac.bus.waiting) {
         return describeWait();
+    }
+    if (seac.manual.running && clock.speed === "step") {
+        return "SEAC is standing still until your next step.";
     }
     if (seac.manual.running) {
         return "SEAC is running.";
@@ -66,6 +69,17 @@ function describeWait(): string {
     return "SEAC is waiting for input. Load a program, or check INPUT UNIT.";
 }
 
+const stepPhase = find<HTMLButtonElement>("#step-phase");
+const stepInstruction = find<HTMLButtonElement>("#step-instruction");
+
+/** A step button also chooses "One step at a time". */
+function onStep(step: () => void): void {
+    find<HTMLInputElement>("[name=speed][value=step]").checked = true;
+    step();
+}
+stepPhase.addEventListener("click", () => onStep(() => clock.stepPhase()));
+stepInstruction.addEventListener("click", () => onStep(() => clock.stepInstruction()));
+
 for (const choice of document.querySelectorAll<HTMLInputElement>("[name=speed]")) {
     choice.addEventListener("change", () => {
         clock.speed = choice.value as Speed;
@@ -78,7 +92,7 @@ const MILLISECONDS_BETWEEN_VIEWS = 200;
 let lastView = -Infinity;
 
 function showMemory(now: number): void {
-    const isMoving = seac.manual.running && !seac.bus.waiting;
+    const isMoving = seac.manual.running && !seac.bus.waiting && clock.speed !== "step";
 
     if (!isMoving || now - lastView >= MILLISECONDS_BETWEEN_VIEWS) {
         lastView = now;
@@ -90,9 +104,11 @@ function showMemory(now: number): void {
 function drawFrame(now: number): void {
     clock.tick(now);
     panel.refresh();
+    stepPhase.disabled = stepInstruction.disabled = teletype.busy;
     teletype.refresh(now);
     teletype.askFor(isWaitingForKeyboard() ? seac.inputOutput.wordWanted : undefined);
     showMemory(now);
+    library.refresh();
 
     const text = describeStatus();
     if (status.textContent !== text) {
