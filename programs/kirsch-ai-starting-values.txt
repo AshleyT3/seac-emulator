@@ -4,7 +4,7 @@
 ; The first and the fourth are decimal numbers. The others are hexadecimal.
 
 2C0: 00000 000010   ; The game ends when one side is 10 ahead.
-2C1: 12345 678901   ; SEAC's first 10 guesses. It uses the last binary digit first.
+2C1: 12345 678B4D   ; SEAC's first 10 guesses. It uses the last binary digit first.
 2C2: 0B1A2 BC2EC5   ; For making random numbers: 5^17.
 2C3: 00000 000010   ; Print the score every 10 tosses.
 2C4: 00000 000001   ; 1: look only at your tosses. 0: look at SEAC's guesses too.
