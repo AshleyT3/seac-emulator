@@ -1,15 +1,48 @@
+/*
+ * Like the machine room with the lights down: SEAC's white panel and the teletype's paper
+ * stand out, and the blue of its lamps marks what to press and what comes next.
+ */
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-weight: 600 700;
+    src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
 :root {
-    color-scheme: light;
-    --ink: #23262b;
-    --line: #b9b6ab;
-    --paint: #e9e7df;
-    --room: #5d6866;
-    --paper: #fbf6e6;
-    --current: #16428f;
-    --next: #ffe9a8;
-    --next-edge: #c99a1b;
-    --read: #c9e7cb;
-    --written: #ffc9b8;
+    color-scheme: dark;
+    --ink: #e6e8e6;
+    --quiet: #9aa1a2;
+    --line: #3a3f40;
+    --edge: #5b6264;
+    --room: #111314;
+    --pane: #1d2021;
+    --screen: #16191a;
+    --heading: #2a2e2f;
+    --lamp: #7fd6f5;
+    --current: #2a7598;
+    --next: #274654;
+    --next-edge: #6cc9ec;
+    --read: #2c4d38;
+    --written: #6b3a2e;
+
+    /* Real things, which are light. */
+    --panel: #f1f0e8;
+    --paper: #f7f3e4;
+    --printed: #1c1f20;
 }
 
 * {
@@ -20,10 +53,12 @@ body {
     margin: 0 auto;
     max-width: 2400px;
     padding: 1rem;
-    background: var(--room);
+    background: radial-gradient(ellipse 60% 70% at 24% 30%, #34393a, var(--room) 75%)
+        var(--room);
     color: var(--ink);
     font:
-        16px/1.45 system-ui,
+        16px/1.45 "IBM Plex Sans",
+        system-ui,
         sans-serif;
 }
 
@@ -32,12 +67,12 @@ header {
     flex-wrap: wrap;
     gap: 0 1.5rem;
     align-items: baseline;
-    color: #fff;
 }
 
 h1 {
     margin: 0;
-    font-size: 1.8rem;
+    font-size: 1.9rem;
+    font-weight: 600;
 }
 
 header p {
@@ -94,16 +129,14 @@ main {
     width: 100%;
     min-width: 800px;
     max-height: max(500px, 62vh);
-    background: var(--paint);
-    border: 1px solid #8d8b82;
-    border-radius: 6px;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+    background: var(--panel);
+    border-radius: 4px;
     font-family: "Arial Narrow", Arial, sans-serif;
     user-select: none;
 }
 
 #panel text {
-    fill: var(--ink);
+    fill: var(--printed);
     font-size: 11px;
     text-anchor: middle;
 }
@@ -132,7 +165,7 @@ main {
 }
 
 #panel .tick {
-    stroke: var(--ink);
+    stroke: var(--printed);
     stroke-width: 1.2;
 }
 
@@ -161,9 +194,10 @@ main {
 
 .notes {
     padding: 0.5rem 0.8rem;
-    background: #1f2524;
-    border-radius: 6px;
-    color: #d9f2ea;
+    background: #0b0d0d;
+    border: 1px solid #303536;
+    border-radius: 4px;
+    color: #bfe9f8;
 }
 
 .notes p {
@@ -183,8 +217,9 @@ main {
 section {
     min-width: 0;
     padding: 0.9rem;
-    background: #f4f3ee;
-    border-radius: 6px;
+    background: var(--pane);
+    border: 1px solid #303536;
+    border-radius: 4px;
 }
 
 section p {
@@ -200,6 +235,61 @@ select,
 input {
     max-width: 100%;
     font-size: 0.95rem;
+}
+
+/* ---- Buttons and boxes ---- */
+
+button,
+select,
+textarea,
+input[name="word"],
+input[name="cell"] {
+    border: 1px solid var(--edge);
+    border-radius: 3px;
+    background: var(--screen);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+button,
+select,
+input[name="word"],
+input[name="cell"] {
+    padding: 0.2rem 0.5rem;
+}
+
+button {
+    background: #33383a;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--lamp);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+textarea,
+input[name="word"],
+input[name="cell"] {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+}
+
+input {
+    accent-color: var(--lamp);
+}
+
+a {
+    color: var(--lamp);
+}
+
+:focus-visible {
+    outline: 2px solid var(--lamp);
+    outline-offset: 1px;
 }
 
 .phases {
@@ -259,7 +349,7 @@ input {
 .coming {
     position: relative;
     overflow: auto;
-    background: #fff;
+    background: var(--screen);
     border: 1px solid var(--line);
 }
 
@@ -307,7 +397,7 @@ input {
 #program th {
     position: sticky;
     top: 0;
-    background: var(--paint);
+    background: var(--heading);
 }
 
 #program :is(td, th):nth-child(1) {
@@ -326,7 +416,7 @@ input {
 }
 
 .empty {
-    color: #85888c;
+    color: #80878a;
 }
 
 #program .next {
@@ -351,7 +441,7 @@ input {
     position: relative;
     height: 15rem;
     overflow: auto;
-    background: #fff;
+    background: var(--screen);
     border: 1px solid var(--line);
 }
 
@@ -368,7 +458,7 @@ input {
 
 .dump th {
     padding: 0 0.5rem;
-    background: var(--paint);
+    background: var(--heading);
     text-align: left;
 }
 
@@ -448,11 +538,26 @@ fieldset label {
     padding: 0.6rem;
     overflow: auto;
     background: var(--paper);
-    border: 1px solid var(--line);
+    color: var(--printed);
+    font-family: "IBM Plex Mono", Consolas, monospace;
+}
+
+#teletype :is(form, .ask, div, label) {
+    font-size: 0.93rem;
+}
+
+#teletype p {
+    margin: 0.3rem 0;
+}
+
+/* Room for 11 digits and a sign. */
+input[name="word"] {
+    width: 9rem;
+    margin-left: 0.3rem;
 }
 
 .problem {
-    color: #a02318;
+    color: #ff9c86;
 }
 
 .problem:empty,
@@ -484,6 +589,10 @@ fieldset label {
 
 .set-up {
     align-self: start;
+    padding: 0.35rem 0.9rem;
+    border-color: var(--lamp);
+    background: var(--lamp);
+    color: #0d1719;
     font-weight: 600;
 }
 
@@ -506,7 +615,7 @@ fieldset label {
 }
 
 .steps .done {
-    color: #5c6166;
+    color: var(--quiet);
 }
 
 .steps .done::before {
