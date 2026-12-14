@@ -1,0 +1,143 @@
+/* The About page: a magazine page, in the same dark room as the emulator. */
+
+body {
+    display: block;
+    max-width: 74rem;
+    height: auto;
+    min-height: 0;
+    padding: 1.5rem 1.2rem 4rem;
+    background: var(--room);
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+main {
+    display: block;
+}
+
+h1 {
+    margin: 1.2rem 0 1rem;
+    font-size: 2.3rem;
+    line-height: 1.2;
+}
+
+h2 {
+    margin: 2.6rem 0 0.8rem;
+    font-size: 1.4rem;
+}
+
+p,
+ul {
+    margin: 0 0 1.1rem;
+    text-wrap: pretty;
+}
+
+ul {
+    padding-left: 1.3rem;
+}
+
+li {
+    margin-bottom: 0.5rem;
+}
+
+.signed {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+.signed img {
+    width: 7rem;
+    height: auto;
+    border-radius: 3px;
+}
+
+/* ---- Photos, each as wide as its column ---- */
+
+figure {
+    margin: 0 0 1.4rem;
+}
+
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+}
+
+figcaption {
+    margin-top: 0.5rem;
+    color: var(--quiet);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+figcaption span {
+    white-space: nowrap;
+}
+
+aside h2 {
+    margin-top: 1.6rem;
+}
+
+/* On a phone, each photo of a person comes just before the words about them. */
+@media (max-width: 699px) {
+    .people {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .people > div {
+        display: contents;
+    }
+
+    .people p:nth-child(-n + 2) {
+        order: 1;
+    }
+
+    .people figure:nth-child(2) {
+        order: 2;
+    }
+
+    .people p:nth-child(n + 3) {
+        order: 3;
+    }
+}
+
+/* ---- Two columns: the words on the left, and on the right what goes with them ---- */
+
+@media (min-width: 700px) {
+    .spread {
+        display: grid;
+        grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+        gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+        margin-bottom: 1.2rem;
+    }
+
+    .spread > div {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .spread > :is(figure, .photos, aside) {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    /* The photo's top edge is level with the tops of the letters. */
+    figure {
+        margin-top: 0.45rem;
+    }
+
+    aside {
+        align-self: start;
+        padding-left: 1.4rem;
+        border-left: 1px solid var(--line);
+        font-size: 1rem;
+    }
+
+    aside h2 {
+        margin-top: 0;
+    }
+}

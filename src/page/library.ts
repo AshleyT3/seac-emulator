@@ -110,7 +110,12 @@ export class Library {
         find(".set-up").addEventListener("click", () => this.#setUp());
         find(".load").addEventListener("click", () => this.#loadShown());
 
-        void this.#open(PROGRAMS[0]);
+        // A link can ask for a program: "#kirsch-ai" opens kirsch-ai.txt.
+        const asked = PROGRAMS.findIndex(
+            ({ tapes }) => `#${tapes[0].file}` === `${location.hash}.txt`,
+        );
+        choice.selectedIndex = Math.max(asked, 0);
+        void this.#open(PROGRAMS[choice.selectedIndex]);
     }
 
     /** Show how far the visitor has gotten, and what is in the watched cells. */
