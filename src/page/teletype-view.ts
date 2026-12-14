@@ -11,6 +11,7 @@ const CHARACTERS_SHOWN = LINES_SHOWN * 60;
 export class TeletypeView {
     #typist: Typist;
     #paper: HTMLElement;
+    #request: HTMLElement;
     #shown: string = "";
 
     constructor(section: HTMLElement, teletype: Teletype) {
@@ -24,6 +25,7 @@ export class TeletypeView {
 
         this.#typist = new Typist(teletype.paper, sound);
         this.#paper = section.querySelector<HTMLElement>(".paper")!;
+        this.#request = section.querySelector<HTMLElement>(".request")!;
 
         form.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -68,6 +70,21 @@ export class TeletypeView {
     /** True while it is typing. SEAC waits for it. */
     get busy(): boolean {
         return this.#typist.busy;
+    }
+
+    /** Beside the keyboard, say which word SEAC is waiting for, if it is. */
+    askFor(word: { number: number; of: number } | undefined): void {
+        let text = "";
+
+        // Let it finish printing first.
+        if (word !== undefined && !this.busy) {
+            const which =
+                word.of === 1 ? "a word" : `word ${word.number} of ${word.of}`;
+            text = `SEAC is waiting for ${which}.`;
+        }
+        if (this.#request.textContent !== text) {
+            this.#request.textContent = text;
+        }
     }
 
     refresh(now: number): void {

@@ -129,6 +129,19 @@ test("IN-OUT HALT gives up on an input, but only with INSTRUCTION off NORMAL", (
     assert.equal(seac.bus.waiting, true, "HOLD tries the same input again");
 });
 
+test("while SEAC waits for input, it can tell which word it wants", () => {
+    const seac = seacWith("kirsch-ai.txt");
+    pressStart(seac);
+    pressStart(seac);
+    pressStart(seac);
+    assert.deepEqual(seac.inputOutput.wordWanted, { number: 1, of: 8 });
+
+    seac.teletype.type("25");
+    seac.teletype.type("1");
+    seac.manual.run();
+    assert.deepEqual(seac.inputOutput.wordWanted, { number: 3, of: 8 });
+});
+
 test("CONTROL CLEAR halts SEAC if RUN-HALT is on HALT", () => {
     const seac = new Seac();
     seac.manual.runHalt = "RUN";

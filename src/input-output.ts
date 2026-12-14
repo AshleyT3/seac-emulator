@@ -23,6 +23,11 @@ export class InputOutput implements Unit {
         this.#selection = selection;
     }
 
+    /** While SEAC waits for input: which word it is waiting for, and out of how many. */
+    get wordWanted(): { number: number; of: number } {
+        return { number: this.#wordsMoved + 1, of: this.#wordCount };
+    }
+
     onPhase(phase: Phase): void {
         if (phase === 1) {
             this.#wordsMoved = 0;

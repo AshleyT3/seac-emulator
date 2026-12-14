@@ -44,14 +44,21 @@ function describeStatus(): string {
     return haltReason === "" ? "SEAC is ready." : `SEAC halted: ${haltReason}.`;
 }
 
-function describeWait(): string {
-    const { bus, selection } = seac;
-    const { operation, unitNumber } = bus.instruction;
+function isWaitingForKeyboard(): boolean {
+    const { operation, unitNumber } = seac.bus.instruction;
 
-    if (operation !== Operation.Input) {
+    return (
+        seac.bus.waiting &&
+        operation === Operation.Input &&
+        (unitNumber === 3 || (unitNumber === 0 && seac.selection.inputUnit === "TEL"))
+    );
+}
+
+function describeWait(): string {
+    if (seac.bus.instruction.operation !== Operation.Input) {
         return "SEAC is waiting to print, but OUTPUT UNIT is OFF.";
     }
-    if (unitNumber === 3 || (unitNumber === 0 && selection.inputUnit === "TEL")) {
+    if (isWaitingForKeyboard()) {
         return "SEAC is waiting for a word. Type one on the teletype keyboard.";
     }
     return "SEAC is waiting for input. Load a program, or check INPUT UNIT.";
@@ -67,6 +74,7 @@ function drawFrame(now: number): void {
     clock.tick(now);
     panel.refresh();
     teletype.refresh(now);
+    teletype.askFor(isWaitingForKeyboard() ? seac.inputOutput.wordWanted : undefined);
     activity.refresh();
 
     const text = describeStatus();

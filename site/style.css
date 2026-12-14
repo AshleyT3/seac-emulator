@@ -308,3 +308,8 @@ textarea {
     width: 6rem;
     vertical-align: middle;
 }
+
+/* It keeps its place while hidden, so that nothing below it moves. */
+.ask:has(.request:empty) {
+    visibility: hidden;
+}
