@@ -98,7 +98,7 @@
 ;  opponent of July 1954 was a separate routine, loaded into cells 000 to 00F.
 ;
 ; Kirsch first wrote the loader for cells 200-207, then corrected it by hand to 000-007
-; (img015.pdf, page 2).
+; on his coding sheets.
 000,L0:005 00 820 01 0 ;Read in 8 words from medium 5 to starting cell 208 (Read in)
 001,L1:000 06 000 02 5 ;Add 8 to gamma of cell 000 for next read in (Read in)
 002,L2:000 07 000 03 D ;If cell 000 is still less than 00500B00000, goto 000 for next read in (Read in)

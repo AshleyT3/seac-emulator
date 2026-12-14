@@ -8,6 +8,7 @@ import { PROGRAMS, type Program } from "../src/page/programs.ts";
 import { RunSteps } from "../src/page/run-steps.ts";
 import { Seac } from "../src/seac.ts";
 import { WatchedCells } from "../src/watched-cells.ts";
+import { Word } from "../src/word.ts";
 import { pressStart } from "./helpers.ts";
 
 /** What a visitor types at the steps that ask for it. */
@@ -35,6 +36,17 @@ function setUp(program: Program): Seac {
     return seac;
 }
 
+/** Turn the knobs that a step says to turn. */
+function turnKnobs(seac: Seac, text: string): void {
+    for (const [, name, value] of text.matchAll(/(INPUT UNIT|INSTRUCTION) to (\w+)/g)) {
+        if (name === "INPUT UNIT") {
+            seac.selection.inputUnit = value as typeof seac.selection.inputUnit;
+        } else {
+            seac.manual.instruction = value as typeof seac.manual.instruction;
+        }
+    }
+}
+
 for (const program of PROGRAMS) {
     test(`${program.title}: following the steps gets to the last one`, () => {
         const seac = setUp(program);
@@ -42,10 +54,12 @@ for (const program of PROGRAMS) {
         run.follow(program.steps);
 
         for (const { text } of program.steps) {
-            if (text.startsWith("Press START")) {
+            turnKnobs(seac, text);
+
+            if (/press start/i.test(text)) {
                 assert.equal(seac.manual.running, false);
                 pressStart(seac);
-            } else {
+            } else if (text.startsWith("Type")) {
                 for (const word of TYPED[program.tapes[0].file]) {
                     if (seac.manual.running) {
                         seac.teletype.type(word);
@@ -117,4 +131,48 @@ test("in Kirsch's game, SEAC wins a toss when its guess was the same", () => {
         assert.equal(inCell("SEAC's wins").now!.value, seacsWins);
         assert.equal(inCell("Your wins").now!.value, tosses - seacsWins);
     }
+});
+
+test("Kirsch's 1954 opponent beats SEAC, unless SEAC looks at 5 tosses", () => {
+    const program = PROGRAMS.find(({ title }) => title.includes("1954 opponent"))!;
+
+    /** `lookAt` is the starting value in 2C5: a 1 for each toss SEAC looks at. */
+    const play = (lookAt: bigint) => {
+        const seac = setUp(program);
+        const watched = new WatchedCells(seac.bus);
+        watched.watch(program.watch);
+
+        let tosses = "";
+        seac.bus.watch((event) => {
+            if (event.kind === "phase" && event.phase === 1) {
+                if (seac.control.cell === 0x20f) {
+                    seac.bus.poke(0x2c5, new Word(lookAt));
+                }
+                if (seac.control.cell === 0x21a) {
+                    tosses += seac.bus.peek(0x006).magnitude;
+                }
+            }
+        });
+        for (const { text } of program.steps.slice(0, 4)) {
+            turnKnobs(seac, text);
+            pressStart(seac);
+        }
+        assert.equal(seac.control.cell, 0x245);
+        return {
+            tosses,
+            seac: watched.look(0x2cc).now!.value,
+            opponent: watched.look(0x2cd).now!.value,
+        };
+    };
+
+    const four = play(0xfn);
+    assert.deepEqual([four.seac, four.opponent], [66n, 91n]);
+
+    const five = play(0x1fn);
+    assert.deepEqual([five.seac, five.opponent], [43n, 18n]);
+
+    // "Generate all 5 bit combinations once before repeating", as his sheet says.
+    const groups = Array.from({ length: 32 }, (_, at) => four.tosses.slice(at, at + 5));
+    assert.equal(new Set(groups).size, 32);
+    assert.equal(four.tosses.slice(32, 64), four.tosses.slice(0, 32));
 });

@@ -23,8 +23,11 @@ export interface Setting {
 /** Something to do once SEAC is set up. */
 export interface Step {
     text: string;
-    /** The step is done when SEAC gets the instruction in this cell. */
-    until?: number;
+    /**
+     * The step is done when SEAC gets the instruction in this cell. Or, for "CLEAR", when it
+     * has read the eight words that it reads with INSTRUCTION on CLEAR.
+     */
+    until?: number | "CLEAR";
 }
 
 export interface Program {
@@ -101,6 +104,51 @@ export const PROGRAMS: readonly Program[] = [
             { cell: 0x2cb, name: "Tosses so far", kind: "count" },
             { cell: 0x2cc, name: "SEAC's wins", kind: "count" },
             { cell: 0x2cd, name: "Your wins", kind: "count" },
+        ],
+    },
+    {
+        title: "Coin toss game against Kirsch's 1954 opponent",
+        about: "SEAC plays against a routine made to beat it. The more SEAC learns, the more it loses.",
+        tapes: [
+            program("kirsch-ai.txt"),
+            {
+                name: "the opponent",
+                file: "kirsch-ai-1954-opponent.txt",
+                unit: "TEL",
+            },
+        ],
+        settings: [{ name: "HALT PHASE", value: "NORMAL" }],
+        steps: [
+            {
+                text: "Press START. SEAC reads the program, prints a word and halts.",
+                until: 0x004,
+            },
+            {
+                text: "Press START. SEAC prints the sum of the program and halts.",
+                until: 0x20c,
+            },
+            {
+                text: "Turn INPUT UNIT to TEL and INSTRUCTION to CLEAR, then press START. SEAC reads the first half of the opponent.",
+                until: "CLEAR",
+            },
+            {
+                text: "Turn INSTRUCTION to NORMAL, then press START. SEAC reads the rest, and the game begins.",
+                until: 0x001,
+            },
+            {
+                text: "Watch them play. Every 20 tosses SEAC prints the opponent's wins, its own wins and the difference, with a minus if the opponent is ahead. At 25 ahead, the game is over and it prints a row of Ds.",
+                until: 0x245,
+            },
+            {
+                text: "Now let SEAC look back at 5 tosses, not 4. Open Show the program and choose the opponent's tape. Near the end, change 00000F to 00001F. Then set it up again.",
+            },
+        ],
+        watch: [
+            { cell: 0x2c9, name: "SEAC's guess", meanings: COIN },
+            { cell: 0x2ca, name: "Opponent's toss", meanings: COIN },
+            { cell: 0x2cb, name: "Tosses so far", kind: "count" },
+            { cell: 0x2cc, name: "SEAC's wins", kind: "count" },
+            { cell: 0x2cd, name: "Opponent's wins", kind: "count" },
         ],
     },
     {

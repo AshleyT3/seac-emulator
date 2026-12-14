@@ -1,0 +1,51 @@
+; Russell Kirsch's automatic opponent for his coin toss game, July 1954, and the starting
+; values for a game against it. SEAC reads all of this from the teletype, so load it onto TEL.
+;
+; The opponent plays the same 32 tosses over and over. Every group of 5 heads or tails comes
+; up once before any comes up again. SEAC looks only at the last 4 tosses. Whatever came after
+; those 4 last time, the opposite comes next. So the more SEAC learns, the more it loses.
+;
+; Kirsch tells of it in his paper of 1954, page 7: "The final score was 3508 to 3758 with the
+; animal losing decisively!" The "animal" is his program. He gave no starting values for that
+; game, so ours is shorter: about 66 to 91.
+;
+; Try this: let SEAC look at the last 5 tosses. Now it learns what comes next, and wins.
+;
+;     change    2C5: 00000 00000F
+;     to        2C5: 00000 00001F
+;
+; The words are from Kirsch's own printout of July 7, 1954. The comments in parentheses are
+; from his handwritten sheet of July 8. The rest were added in 2026.
+;
+; How it gets into memory: SEAC loads the game, prints the sum and halts at 20C. Then
+; INSTRUCTION on CLEAR reads the first eight words into 000-007, where the loader was. No
+; paper says that Kirsch did it that way. But 000 reads the other eight and goes on to 20D,
+; which is just where the game would have gone after the sum.
+
+000: 003 00 022 0D 0   ; Read the other eight words into 008-00F, then go to 20D
+001: 030 09 018 03 3   ; (Send no.) Put the last digit of 00C in 006
+002: 00000 000000      ; The game puts "go to 21A" here
+003: 034 09 034 04 5   ; (Tally) Add 1 to 00D
+004: 034 0B 014 08 D   ; (Compare tally) Fewer than 32 tosses? Go to 005. If not, 008
+005: 030 0E 030 02 8   ; (Shift) Move 00C one digit to the right, then go to 002
+006: 00000 000000      ; (Answer) The toss, for the game to take
+007: 00000 000000      ; The game puts SEAC's guess here. This opponent never looks at it
+008: 028 0A 030 0F 3   ; (Restore) Copy 00A to 00C, to start the 32 tosses again
+009: 00000 000001      ; (2^-42)
+00A: 00007 C4DD65      ; (Sequence) 00000111110001001101110101100101 in binary
+00B: 00000 000020      ; (Compar const) 32
+00C: 00007 C4DD65      ; (Temp) The sequence, as it is used up
+00D: 00000 000000      ; (Tally) How many tosses so far, of these 32
+00E: 20000 000000      ; (1/2)
+00F: 000 00 034 02 2   ; (Clear tally) Then go to 002
+
+; The starting values. The first and the fourth are decimal numbers. The others are
+; hexadecimal.
+2C0: 00000 000025   ; The game ends when one side is 25 ahead.
+2C1: 12345 678B4D   ; SEAC's first 10 guesses. It uses the last binary digit first.
+2C2: 0B1A2 BC2EC5   ; For making random numbers: 5^17.
+2C3: 00000 000020   ; Print the score every 20 tosses.
+2C4: 00000 000001   ; 1: look only at the opponent's tosses. 0: look at SEAC's guesses too.
+2C5: 00000 00000F   ; Look at the last 4 tosses. F is 1111 in binary, a 1 for each.
+2C6: 6984A 638782   ; How fast SEAC forgets: e^(1/2), or 1.6487.
+2C7: 00000 000000   ; Not used.

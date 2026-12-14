@@ -25,8 +25,20 @@ export class RunSteps {
         this.#tapesReady = tapesReady;
 
         seac.bus.watch((event) => {
-            if (event.kind === "phase" && event.phase === 1) {
-                this.#onInstruction(seac.control.cell);
+            if (event.kind !== "phase") {
+                return;
+            }
+            const { source, cell, instructionSwitch } = seac.control;
+
+            if (event.phase === 1 && source === "memory") {
+                this.#onProgress(cell);
+            }
+            if (
+                event.phase === 4 &&
+                source === "switch" &&
+                instructionSwitch === "CLEAR"
+            ) {
+                this.#onProgress("CLEAR");
             }
         });
     }
@@ -52,11 +64,11 @@ export class RunSteps {
         }
     }
 
-    #onInstruction(cell: number): void {
+    #onProgress(reached: Step["until"]): void {
         if (
             this.isClear &&
             this.isLoaded &&
-            cell === this.#steps[this.stepsDone]?.until
+            reached === this.#steps[this.stepsDone]?.until
         ) {
             this.stepsDone++;
         }
