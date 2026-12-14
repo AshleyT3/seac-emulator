@@ -8,14 +8,12 @@ import { Instruction } from "../instruction.ts";
 import { progressOf, type Progress } from "../progress.ts";
 import type { Seac } from "../seac.ts";
 import { Word } from "../word.ts";
+import { setText } from "./set-text.ts";
 
 const CELLS = 0x400;
 
 /** How many instructions to show under "Coming next". */
 const COMING_SHOWN = 3;
-
-/** While SEAC runs, show it this often. Any faster would only be a blur. */
-const MILLISECONDS_BETWEEN_VIEWS = 200;
 
 /** How many lines to leave above an instruction when the list moves to it. */
 const LINES_ABOVE = 4;
@@ -27,13 +25,6 @@ const NO_CELL_NEXT = {
 };
 
 type Mark = "" | "doing" | "done" | "next" | "next?";
-
-/** Change the text only if it is different, so that text a visitor has selected stays so. */
-function setText(element: Element, text: string): void {
-    if (element.textContent !== text) {
-        element.textContent = text;
-    }
-}
 
 /** One instruction in the list. */
 class Line {
@@ -83,7 +74,6 @@ export class ProgramView {
     #lines: Line[];
     #coming: Line[];
 
-    #lastView: number = -Infinity;
     #scrolledTo: number = 0;
 
     constructor(section: HTMLElement, seac: Seac, isPrinting: () => boolean) {
@@ -112,15 +102,8 @@ export class ProgramView {
         });
     }
 
-    refresh(now: number): void {
-        const { bus, control, manual } = this.#seac;
-        const isMoving = manual.running && !bus.waiting;
-
-        if (isMoving && now - this.#lastView < MILLISECONDS_BETWEEN_VIEWS) {
-            return;
-        }
-        this.#lastView = now;
-
+    refresh(): void {
+        const { control } = this.#seac;
         const progress = progressOf(this.#seac, this.#isPrinting());
 
         setText(this.#counter, cellName(control.cell));

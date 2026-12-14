@@ -186,6 +186,57 @@
                     </label>
                 </fieldset>
             </section>
+
+            <section id="memory">
+                <div class="heading">
+                    <h2>Memory</h2>
+                    <form>
+                        <label>
+                            Go to cell
+                            <input
+                                name="cell"
+                                size="4"
+                                required
+                                pattern="0*[0-3]?[0-9A-Fa-f]{1,2}"
+                                title="A cell number, 000 to 3FF"
+                                autocomplete="off"
+                            />
+                        </label>
+                        <button>Go</button>
+                    </form>
+                    <p class="legend">
+                        This instruction <span class="read">read</span>
+                        <span class="written">wrote</span>
+                    </p>
+                    <p class="editing-note" role="status" hidden></p>
+                    <label>
+                        <input type="checkbox" name="follow" checked /> Follow writes
+                    </label>
+                </div>
+                <div
+                    class="dump"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Words in memory"
+                >
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cell</th>
+                                <th>+0</th>
+                                <th>+1</th>
+                                <th>+2</th>
+                                <th>+3</th>
+                                <th>+4</th>
+                                <th>+5</th>
+                                <th>+6</th>
+                                <th>+7</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
         </main>
     </body>
 </html>

@@ -5,6 +5,7 @@ import { Seac } from "../seac.ts";
 import { Clock, type Speed } from "./clock.ts";
 import { ControlPanel } from "./control-panel.ts";
 import { Library } from "./library.ts";
+import { MemoryView } from "./memory-view.ts";
 import { ProgramView } from "./program-view.ts";
 import { TeletypeView } from "./teletype-view.ts";
 
@@ -22,6 +23,7 @@ const panel = new ControlPanel(find<SVGElement>("#panel"), seac, (text) => {
 const teletype = new TeletypeView(find("#teletype"), seac.teletype);
 const clock = new Clock(seac, () => teletype.busy);
 const program = new ProgramView(find("#program"), seac, () => teletype.busy);
+const memory = new MemoryView(find("#memory"), seac);
 new Library(find("#library"), seac);
 
 let haltReason = "";
@@ -70,12 +72,27 @@ for (const choice of document.querySelectorAll<HTMLInputElement>("[name=speed]")
     });
 }
 
+/** While SEAC runs, show its memory this often. Any faster would only be a blur. */
+const MILLISECONDS_BETWEEN_VIEWS = 200;
+
+let lastView = -Infinity;
+
+function showMemory(now: number): void {
+    const isMoving = seac.manual.running && !seac.bus.waiting;
+
+    if (!isMoving || now - lastView >= MILLISECONDS_BETWEEN_VIEWS) {
+        lastView = now;
+        program.refresh();
+        memory.refresh();
+    }
+}
+
 function drawFrame(now: number): void {
     clock.tick(now);
     panel.refresh();
     teletype.refresh(now);
     teletype.askFor(isWaitingForKeyboard() ? seac.inputOutput.wordWanted : undefined);
-    program.refresh(now);
+    showMemory(now);
 
     const text = describeStatus();
     if (status.textContent !== text) {

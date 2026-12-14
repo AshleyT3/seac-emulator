@@ -8,6 +8,8 @@
     --current: #16428f;
     --next: #ffe9a8;
     --next-edge: #c99a1b;
+    --read: #c9e7cb;
+    --written: #ffc9b8;
 }
 
 * {
@@ -66,7 +68,7 @@ main {
 @media (min-width: 1340px) {
     main {
         grid-template-columns: minmax(800px, 1fr) minmax(24rem, 30rem);
-        grid-template-rows: auto auto auto 1fr;
+        grid-template-rows: auto auto auto auto 1fr;
     }
 
     #first {
@@ -74,7 +76,7 @@ main {
     }
 
     .columns {
-        grid-row: 2 / 5;
+        grid-row: 2 / 6;
         grid-column: 2;
         align-content: start;
     }
@@ -260,18 +262,18 @@ input {
 
 /* ---- The program in memory ---- */
 
-#program .heading {
+.heading {
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.5rem;
     align-items: baseline;
 }
 
-#program .heading p {
+.heading p {
     margin: 0;
 }
 
-#program .heading label {
+.heading label {
     margin-left: auto;
 }
 
@@ -348,7 +350,7 @@ input {
     width: 7.3rem;
 }
 
-#program .empty {
+.empty {
     color: #85888c;
 }
 
@@ -366,6 +368,86 @@ input {
 #program .current ::selection {
     background: #fff;
     color: var(--current);
+}
+
+/* ---- The words in memory ---- */
+
+.dump {
+    position: relative;
+    height: 15rem;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+}
+
+.dump table {
+    width: 100%;
+    min-width: 52rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font:
+        0.85rem/1.5rem Consolas,
+        "Courier New",
+        monospace;
+}
+
+.dump th {
+    padding: 0 0.5rem;
+    background: var(--paint);
+    text-align: left;
+}
+
+.dump th:first-child {
+    width: 3.4rem;
+}
+
+.dump thead th {
+    position: sticky;
+    top: 0;
+}
+
+.dump td {
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    cursor: default;
+}
+
+.dump td:focus {
+    outline: none;
+}
+
+#memory .dump .selected {
+    outline: 2px solid var(--current);
+    outline-offset: -2px;
+}
+
+.dump input {
+    display: block;
+    width: calc(100% + 0.6rem);
+    max-width: none;
+    height: 1.5rem;
+    margin: 0 -0.3rem;
+    padding: 0 0.2rem;
+    border: 1px solid var(--current);
+    background: inherit;
+    color: inherit;
+    font: inherit;
+}
+
+#memory .read {
+    background: var(--read);
+    color: var(--ink);
+}
+
+#memory .written {
+    background: var(--written);
+    color: var(--ink);
+    font-weight: bold;
+}
+
+#memory .heading span {
+    padding: 0 0.4rem;
+    border-radius: 3px;
 }
 
 .meaning {
@@ -440,7 +522,7 @@ textarea {
         flex: 1;
         min-height: 0;
         grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 0.72fr);
-        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr);
     }
 
     .notes {
@@ -449,7 +531,7 @@ textarea {
 
     #program,
     .columns {
-        grid-row: 2 / 4;
+        grid-row: 2 / 5;
         align-self: stretch;
         min-height: 0;
     }
@@ -458,11 +540,27 @@ textarea {
         grid-column: 2;
     }
 
+    #memory {
+        grid-row: 4;
+        grid-column: 1;
+        min-height: 0;
+        padding: 0.5rem 0.9rem;
+    }
+
+    #memory .heading {
+        margin-bottom: 0.3rem;
+    }
+
+    #memory h2 {
+        margin: 0;
+    }
+
     .columns {
         grid-column: 3;
     }
 
     #program,
+    #memory,
     .columns,
     .columns section {
         display: flex;
@@ -481,6 +579,7 @@ textarea {
 
     /* These take up whatever height is left. */
     .listing,
+    .dump,
     .paper,
     textarea {
         flex: 1 1 0;
