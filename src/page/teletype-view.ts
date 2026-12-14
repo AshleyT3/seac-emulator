@@ -1,12 +1,15 @@
-/** The teletype on the page: its paper, its keyboard, and a choice of letters. */
+/** The teletype on the page: its paper, its keyboard, and its settings. */
 
 import type { Teletype } from "../teletype.ts";
+import { TeletypeSound } from "./teletype-sound.ts";
+import { Typist } from "./typist.ts";
 
 /** Showing more lines than this would slow the page down. */
 const LINES_SHOWN = 2000;
+const CHARACTERS_SHOWN = LINES_SHOWN * 60;
 
 export class TeletypeView {
-    #teletype: Teletype;
+    #typist: Typist;
     #paper: HTMLElement;
     #shown: string = "";
 
@@ -15,14 +18,23 @@ export class TeletypeView {
         const keyboard = section.querySelector<HTMLInputElement>("[name=word]")!;
         const letters = section.querySelector<HTMLInputElement>("[name=letters]")!;
         const problem = section.querySelector<HTMLElement>(".problem")!;
+        const typing = section.querySelector<HTMLSelectElement>("[name=typing]")!;
+        const volume = section.querySelector<HTMLInputElement>("[name=volume]")!;
+        const sound = new TeletypeSound();
 
-        this.#teletype = teletype;
+        this.#typist = new Typist(teletype.paper, sound);
         this.#paper = section.querySelector<HTMLElement>(".paper")!;
 
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             try {
+                const wasBusy = this.#typist.busy;
                 teletype.type(keyboard.value);
+
+                // The visitor has typed this already.
+                if (!wasBusy) {
+                    this.#typist.finish();
+                }
                 keyboard.value = "";
                 problem.textContent = "";
             } catch {
@@ -35,19 +47,40 @@ export class TeletypeView {
             teletype.printLetters = letters.checked;
         });
 
+        typing.addEventListener("change", () => {
+            this.#typist.instant = typing.value === "instant";
+        });
+
+        // Hearing is not even: squaring makes the quiet end of the slider useful.
+        const setVolume = (): void => {
+            sound.volume = (Number(volume.value) / 100) ** 2;
+        };
+        volume.addEventListener("input", setVolume);
+        setVolume();
+
         section.querySelector(".tear")!.addEventListener("click", () => {
             teletype.paper.length = 0;
             teletype.reset();
+            this.#typist.startOver();
         });
     }
 
-    refresh(): void {
-        const { paper } = this.#teletype;
-        const state = `${paper.length} ${paper.at(-1)}`;
+    /** True while it is typing. SEAC waits for it. */
+    get busy(): boolean {
+        return this.#typist.busy;
+    }
 
-        if (state !== this.#shown) {
-            this.#shown = state;
-            this.#paper.textContent = paper.slice(-LINES_SHOWN).join("\n");
+    refresh(now: number): void {
+        this.#typist.tick(now);
+        const { typed } = this.#typist;
+
+        if (typed !== this.#shown) {
+            this.#shown = typed;
+            this.#paper.textContent = typed
+                .slice(-CHARACTERS_SHOWN)
+                .split("\n")
+                .slice(-LINES_SHOWN)
+                .join("\n");
             this.#paper.scrollTop = this.#paper.scrollHeight;
         }
     }

@@ -12,7 +12,6 @@ const find = <T extends Element>(selector: string): T =>
     document.querySelector<T>(selector)!;
 
 const seac = new Seac();
-const clock = new Clock(seac);
 
 const about = find<HTMLElement>("#about");
 const status = find<HTMLElement>("#status");
@@ -21,6 +20,7 @@ const panel = new ControlPanel(find<SVGElement>("#panel"), seac, (text) => {
     about.textContent = text;
 });
 const teletype = new TeletypeView(find("#teletype"), seac.teletype);
+const clock = new Clock(seac, () => teletype.busy);
 const activity = new Activity(find("#activity"), seac);
 new Library(find("#library"), seac);
 
@@ -32,6 +32,9 @@ seac.bus.watch((event) => {
 });
 
 function describeStatus(): string {
+    if (teletype.busy && seac.manual.running) {
+        return "SEAC is printing.";
+    }
     if (seac.bus.waiting) {
         return describeWait();
     }
@@ -63,7 +66,7 @@ for (const choice of document.querySelectorAll<HTMLInputElement>("[name=speed]")
 function drawFrame(now: number): void {
     clock.tick(now);
     panel.refresh();
-    teletype.refresh();
+    teletype.refresh(now);
     activity.refresh();
 
     const text = describeStatus();

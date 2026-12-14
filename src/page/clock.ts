@@ -15,21 +15,28 @@ export class Clock {
     speed: Speed = "real";
 
     #seac: Seac;
+    #isPrinting: () => boolean;
     #lastTick: number = 0;
 
     /** How many milliseconds of SEAC's time are still to be run. */
     #owed: number = 0;
 
-    constructor(seac: Seac) {
+    /** SEAC stands still while `isPrinting` is true, as it did for the teletype. */
+    constructor(seac: Seac, isPrinting: () => boolean) {
         this.#seac = seac;
+        this.#isPrinting = isPrinting;
     }
 
     /** Run SEAC for the time since the last call. */
     tick(now: number): void {
         const { manual } = this.#seac;
-
-        this.#owed += Math.min(now - this.#lastTick, LONGEST_FRAME);
+        const elapsed = Math.min(now - this.#lastTick, LONGEST_FRAME);
         this.#lastTick = now;
+
+        if (this.#isPrinting()) {
+            return;
+        }
+        this.#owed += elapsed;
 
         if (!manual.running) {
             // So that the first phase comes right after START.
@@ -51,16 +58,28 @@ export class Clock {
                 break;
 
             case "fast":
-                manual.run(FAST_PHASES_PER_FRAME);
+                this.#runFast();
                 this.#owed = 0;
                 break;
+        }
+    }
+
+    #runFast(): void {
+        const { bus, manual } = this.#seac;
+
+        for (let count = 0; count < FAST_PHASES_PER_FRAME && manual.running; count++) {
+            manual.run(1);
+
+            if (bus.waiting || this.#isPrinting()) {
+                return;
+            }
         }
     }
 
     #runAtRealSpeed(): void {
         const { bus, control, manual } = this.#seac;
 
-        while (this.#owed > 0 && manual.running) {
+        while (this.#owed > 0 && manual.running && !this.#isPrinting()) {
             manual.run(1);
 
             if (bus.waiting) {

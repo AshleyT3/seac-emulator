@@ -74,6 +74,25 @@
                         <button type="button" class="tear">Tear off paper</button>
                     </form>
                     <p class="problem" role="alert"></p>
+                    <div>
+                        <label>
+                            Printing
+                            <select name="typing">
+                                <option value="real">Real: 2 seconds a word</option>
+                                <option value="instant">Instant, without sound</option>
+                            </select>
+                        </label>
+                        <label class="volume">
+                            Volume
+                            <input
+                                type="range"
+                                name="volume"
+                                min="0"
+                                max="100"
+                                value="50"
+                            />
+                        </label>
+                    </div>
                     <label>
                         <input type="checkbox" name="letters" checked />
                         Print D and F as letters. SEAC printed a period and a space.

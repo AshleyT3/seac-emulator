@@ -299,3 +299,12 @@ textarea {
     margin: 0.6rem 0;
     white-space: pre;
 }
+
+.volume {
+    white-space: nowrap;
+}
+
+.volume input {
+    width: 6rem;
+    vertical-align: middle;
+}
