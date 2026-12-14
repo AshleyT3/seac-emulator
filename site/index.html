@@ -42,7 +42,7 @@
             <div id="console">
                 <svg
                     id="panel"
-                    viewBox="0 0 1180 566"
+                    viewBox="0 0 1032 566"
                     role="group"
                     aria-label="SEAC control panel"
                 ></svg>
@@ -128,20 +128,48 @@
                 </section>
             </div>
 
-            <section id="activity">
-                <h2>What SEAC is doing</h2>
+            <section id="program">
+                <div class="heading">
+                    <h2>Program in memory</h2>
+                    <p>Program counter <code class="counter"></code></p>
+                    <label
+                        ><input type="checkbox" name="follow" checked /> Follow
+                        SEAC</label
+                    >
+                </div>
+                <div
+                    class="listing"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Memory as instructions"
+                >
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Cell</th>
+                                <th>Word</th>
+                                <th>What it does</th>
+                                <th>Next</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <h3>Coming next</h3>
+                <div class="coming">
+                    <table>
+                        <tbody></tbody>
+                    </table>
+                    <p class="no-cell"></p>
+                </div>
+                <p class="meaning"></p>
                 <ol class="phases">
                     <li>Get the instruction</li>
                     <li>Get beta</li>
                     <li>Get alpha and compute</li>
                     <li>Store the result</li>
                 </ol>
-                <p>
-                    Instruction <code class="word"></code> from cell
-                    <b class="cell"></b>
-                </p>
-                <p class="meaning"></p>
-                <ul class="transfers" aria-label="Words moved most recently"></ul>
                 <fieldset>
                     <legend>Speed</legend>
                     <label>

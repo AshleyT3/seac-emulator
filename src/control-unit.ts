@@ -23,6 +23,12 @@ export class ControlUnit implements Unit {
     /** The cell that the instruction before it came from. */
     previousCell: number = 0;
 
+    /**
+     * Where the current instruction came from: a cell in memory, or the INSTRUCTION switch.
+     * It is "nothing" after CONTROL CLEAR.
+     */
+    source: "nothing" | "memory" | "switch" = "nothing";
+
     /** Set by manual control. */
     instructionSwitch: InstructionSwitch = "NORMAL";
 
@@ -83,6 +89,7 @@ export class ControlUnit implements Unit {
         this.phase = 1;
         this.cell = 0;
         this.previousCell = 0;
+        this.source = "nothing";
         this.#bus.instruction = new Instruction(Word.ZERO);
         this.#bus.gammaNext = false;
         this.#bus.waiting = false;
@@ -95,6 +102,7 @@ export class ControlUnit implements Unit {
      * starting at cell 000. That is how the first program got into an empty machine.
      */
     holdNothing(): void {
+        this.source = "switch";
         this.#bus.instruction = new Instruction(new Word(0n, true));
         this.#bus.gammaNext = false;
     }
@@ -109,6 +117,7 @@ export class ControlUnit implements Unit {
                 this.#bus.instruction = new Instruction(
                     this.#bus.readMemory(this.name),
                 );
+                this.source = "memory";
                 break;
 
             // These two read in words from cell 000: one word for INSERT, eight for CLEAR.

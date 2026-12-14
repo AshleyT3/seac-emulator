@@ -7,6 +7,8 @@ export type Explain = (text: string) => void;
 
 export interface Position<Value extends string> {
     value: Value;
+    /** What the panel says, if it takes more than one line. */
+    label?: string[];
     /** Degrees clockwise from straight up. */
     angle: number;
     about: string;
@@ -88,7 +90,10 @@ export class Knob<Value extends string> {
         this.#explain();
     }
 
-    #drawPosition({ value, angle }: Position<Value>, index: number): void {
+    #drawPosition(
+        { value, label: lines = [value], angle }: Position<Value>,
+        index: number,
+    ): void {
         const { x, y } = this.#options;
         const radians = (angle * Math.PI) / 180;
         const across = Math.sin(radians);
@@ -102,12 +107,10 @@ export class Knob<Value extends string> {
             y2: y - 47 * up,
             class: "tick",
         });
-        const label = draw(
-            this.#group,
-            "text",
-            { x: x + 51 * across, y: y - 55 * up + 4, class: `position ${side}` },
-            value,
-        );
+        const label = draw(this.#group, "g", { class: `position ${side}` });
+        // Near the top, extra lines go above. Lower down, they go below, clear of the others.
+        const below = up > 0.7 ? 0 : 12 * (lines.length - 1);
+        drawLabel(label, lines, x + 51 * across, y - 55 * up + 4 + below);
         label.addEventListener("click", () => this.turn(index));
     }
 

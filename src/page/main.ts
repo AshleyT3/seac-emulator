@@ -2,10 +2,10 @@
 
 import { Operation } from "../instruction.ts";
 import { Seac } from "../seac.ts";
-import { Activity } from "./activity.ts";
 import { Clock, type Speed } from "./clock.ts";
 import { ControlPanel } from "./control-panel.ts";
 import { Library } from "./library.ts";
+import { ProgramView } from "./program-view.ts";
 import { TeletypeView } from "./teletype-view.ts";
 
 const find = <T extends Element>(selector: string): T =>
@@ -21,7 +21,7 @@ const panel = new ControlPanel(find<SVGElement>("#panel"), seac, (text) => {
 });
 const teletype = new TeletypeView(find("#teletype"), seac.teletype);
 const clock = new Clock(seac, () => teletype.busy);
-const activity = new Activity(find("#activity"), seac);
+const program = new ProgramView(find("#program"), seac, () => teletype.busy);
 new Library(find("#library"), seac);
 
 let haltReason = "";
@@ -75,7 +75,7 @@ function drawFrame(now: number): void {
     panel.refresh();
     teletype.refresh(now);
     teletype.askFor(isWaitingForKeyboard() ? seac.inputOutput.wordWanted : undefined);
-    activity.refresh();
+    program.refresh(now);
 
     const text = describeStatus();
     if (status.textContent !== text) {

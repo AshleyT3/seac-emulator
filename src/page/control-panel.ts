@@ -20,7 +20,7 @@ import {
 import { draw, drawLabel } from "./svg.ts";
 
 // The columns and rows that most things line up on.
-const COLUMN = [70, 229, 378, 520, 655, 790, 920, 1050];
+const COLUMN = [72, 202, 324, 446, 568, 690, 812, 934];
 const TOP_LAMPS = 50;
 const UPPER_KNOBS = 175;
 const MIDDLE = 268;
@@ -295,6 +295,7 @@ export class ControlPanel {
                 { value: "NORMAL", angle: 0, about: "The automonitor is off." },
                 {
                     value: "BREAKPOINT",
+                    label: ["BREAK-", "POINT"],
                     angle: 30,
                     about: "SEAC prints three words for each instruction: which cells it and the one before it came from, the instruction, and what is in gamma afterward. Set COLUMNS to 3.",
                 },
@@ -321,11 +322,13 @@ export class ControlPanel {
                 { value: "NORMAL", angle: 0, about: "START runs the program." },
                 {
                     value: "INSTRUCTION",
+                    label: ["INSTRU-", "CTION"],
                     angle: 30,
                     about: "START prints the last instruction.",
                 },
                 {
                     value: "COUNTERS",
+                    label: ["COUN-", "TERS"],
                     angle: 60,
                     about: "START prints which cells the last two instructions came from.",
                 },
@@ -396,6 +399,7 @@ export class ControlPanel {
                 },
                 {
                     value: "ELECTROSTATIC",
+                    label: ["ELECTRO-", "STATIC"],
                     angle: 60,
                     about: "SEAC uses only the cathode-ray tube memory. Cell 000 means 200, and so on.",
                 },
@@ -505,7 +509,7 @@ export class ControlPanel {
     }
 
     #addName(): void {
-        const x = 580;
+        const x = (COLUMN[2] + COLUMN[5]) / 2;
         const y = BOTTOM;
 
         drawLabel(this.#panel, ["SEAC"], x, y - 14, "name");

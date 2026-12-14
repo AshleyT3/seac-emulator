@@ -26,6 +26,11 @@ const UNIT_NUMBERS: ReadonlyMap<number, DeviceName> = new Map([
     [0x18, "J"],
 ]);
 
+/** The name of the unit with this number, or undefined if there is none. */
+export function unitName(number: number): DeviceName | undefined {
+    return UNIT_NUMBERS.get(number);
+}
+
 export class SelectionCircuits {
     // Switches on the control panel.
     inputUnit: UnitSwitch = "IN";
@@ -58,7 +63,7 @@ export class SelectionCircuits {
             return this.#onSwitch(panelSwitch);
         }
 
-        const name = UNIT_NUMBERS.get(number);
+        const name = unitName(number);
         if (name === undefined) {
             throw new NotEmulated(
                 `There is no input-output unit number ${number.toString(16)}`,

@@ -5,6 +5,9 @@
     --paint: #e9e7df;
     --room: #5d6866;
     --paper: #fbf6e6;
+    --current: #16428f;
+    --next: #ffe9a8;
+    --next-edge: #c99a1b;
 }
 
 * {
@@ -13,7 +16,7 @@
 
 body {
     margin: 0 auto;
-    max-width: 1800px;
+    max-width: 2400px;
     padding: 1rem;
     background: var(--room);
     color: var(--ink);
@@ -62,7 +65,7 @@ main {
 /* On a wide screen, the teletype and the library go beside the panel. */
 @media (min-width: 1340px) {
     main {
-        grid-template-columns: minmax(900px, 1fr) minmax(24rem, 30rem);
+        grid-template-columns: minmax(800px, 1fr) minmax(24rem, 30rem);
         grid-template-rows: auto auto auto 1fr;
     }
 
@@ -76,7 +79,7 @@ main {
         align-content: start;
     }
 
-    #activity {
+    #program {
         align-self: start;
     }
 }
@@ -114,7 +117,7 @@ main {
 #panel {
     display: block;
     width: 100%;
-    min-width: 900px;
+    min-width: 800px;
     max-height: max(500px, 62vh);
     background: var(--paint);
     border: 1px solid #8d8b82;
@@ -145,11 +148,11 @@ main {
     font-size: 13px;
 }
 
-#panel .right {
+#panel .right text {
     text-anchor: start;
 }
 
-#panel .left {
+#panel .left text {
     text-anchor: end;
 }
 
@@ -217,11 +220,6 @@ code,
 pre,
 textarea,
 input[name="word"],
-.transfers {
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 0.9rem;
-}
-
 button,
 select,
 input {
@@ -245,21 +243,134 @@ input {
     font-size: 0.85rem;
 }
 
+.phases .done::after {
+    content: "\00a0✓";
+}
+
 .phases .now {
-    background: #16428f;
-    border-color: #16428f;
+    background: var(--current);
+    border-color: var(--current);
     color: #fff;
+}
+
+.phases .next {
+    border-color: var(--next-edge);
+    background: var(--next);
+}
+
+/* ---- The program in memory ---- */
+
+#program .heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    align-items: baseline;
+}
+
+#program .heading p {
+    margin: 0;
+}
+
+#program .heading label {
+    margin-left: auto;
+}
+
+#program h3 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: 0.95rem;
+}
+
+.listing,
+.coming {
+    position: relative;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+}
+
+.listing {
+    height: 19rem;
+}
+
+/* Room for three lines. */
+.coming {
+    min-height: calc(4.8rem + 4px);
+    flex: none;
+    overflow-y: hidden;
+    margin-bottom: 0.6rem;
+}
+
+.no-cell {
+    margin: 0.5rem;
+}
+
+#program table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 31rem;
+    font-size: 0.9rem;
+}
+
+#program tr {
+    height: 1.6rem;
+}
+
+#program td,
+#program th {
+    padding: 0 0.5rem;
+    text-align: left;
+    white-space: pre;
+}
+
+#program td {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+#program th {
+    position: sticky;
+    top: 0;
+    background: var(--paint);
+}
+
+#program :is(td, th):nth-child(1) {
+    width: 3.7rem;
+    font-family: system-ui, sans-serif;
+    font-weight: bold;
+}
+
+#program :is(td, th):nth-child(2),
+#program :is(td, th):nth-child(5) {
+    width: 3.2rem;
+}
+
+#program :is(td, th):nth-child(3) {
+    width: 7.3rem;
+}
+
+#program .empty {
+    color: #85888c;
+}
+
+#program .next {
+    background: var(--next);
+    color: var(--ink);
+}
+
+#program .current {
+    background: var(--current);
+    color: #fff;
+}
+
+#program .current::selection,
+#program .current ::selection {
+    background: #fff;
+    color: var(--current);
 }
 
 .meaning {
     min-height: 2.9em;
-}
-
-.transfers {
-    min-height: 5.8em;
     margin: 0.5rem 0;
-    padding: 0;
-    list-style: none;
 }
 
 fieldset {
@@ -312,4 +423,72 @@ textarea {
 /* It keeps its place while hidden, so that nothing below it moves. */
 .ask:has(.request:empty) {
     visibility: hidden;
+}
+
+/* ---- A very wide screen: everything side by side, filling the window ---- */
+
+@media (min-width: 1800px) {
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-height: 52rem;
+        padding: 0.6rem 1rem;
+    }
+
+    main {
+        flex: 1;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 0.72fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+    }
+
+    .notes {
+        align-self: start;
+    }
+
+    #program,
+    .columns {
+        grid-row: 2 / 4;
+        align-self: stretch;
+        min-height: 0;
+    }
+
+    #program {
+        grid-column: 2;
+    }
+
+    .columns {
+        grid-column: 3;
+    }
+
+    #program,
+    .columns,
+    .columns section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .columns section {
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    /* A little more for the paper. */
+    .columns #teletype {
+        flex-grow: 1.35;
+    }
+
+    /* These take up whatever height is left. */
+    .listing,
+    .paper,
+    textarea {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+    }
+
+    textarea {
+        resize: none;
+    }
 }

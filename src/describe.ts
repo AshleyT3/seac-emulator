@@ -1,12 +1,64 @@
-/** Says in plain words what an instruction does. */
+/** Says what an instruction does, in a full sentence or in a few symbols. */
 
 import { Operation, type Instruction } from "./instruction.ts";
+import { unitName } from "./selection-circuits.ts";
 
 /** A cell number the way SEAC's coders wrote it: three hexadecimal digits. */
 export function cellName(cell: number): string {
     return cell.toString(16).toUpperCase().padStart(3, "0");
 }
 
+/**
+ * What an instruction does, short enough for a list. [020] means the word in cell 020.
+ * It leaves out delta, the cell of the next instruction.
+ */
+export function summarize(instruction: Instruction): string {
+    const a = `[${cellName(instruction.alpha)}]`;
+    const b = `[${cellName(instruction.beta)}]`;
+    const c = `[${cellName(instruction.gamma)}]`;
+    const goToGamma = `go to ${cellName(instruction.gamma)}`;
+    const words = instruction.wordCount === 1 ? "1 word" : "8 words";
+    const unit = unitName(instruction.unitNumber);
+
+    switch (instruction.operation) {
+        case Operation.Input:
+            return `Read ${words}${unit ? ` from ${unit}` : ""} → ${c}`;
+        case Operation.LogicalTransfer:
+            return `${a}, digits chosen by ${b} → ${c}`;
+        case Operation.Clear:
+            return `Clear ${c}`;
+        case Operation.LogicalProduct:
+            return a === b ? `${a} → ${c}` : `${a} & ${b} → ${c}`;
+        case Operation.Subtract:
+            return `${a} − ${b} → ${c}`;
+        case Operation.Add:
+            return `${a} + ${b} → ${c}`;
+        case Operation.File:
+            return `Program counter → ${c}`;
+        case Operation.Reverse:
+            return `Run${unit ? ` ${unit}` : " the tape"} back ${words}`;
+        case Operation.MultiplyHigh:
+            return `${a} × ${b} → ${c}`;
+        case Operation.MultiplyRounded:
+            return `${a} × ${b}, rounded → ${c}`;
+        case Operation.MultiplyLow:
+            return `${a} × ${b}, last digits → ${c}`;
+        case Operation.Divide:
+            return `${b} ÷ ${a} → ${c}`;
+        case Operation.CompareAlgebraic:
+            return `If ${a} < ${b}, ${goToGamma}`;
+        case Operation.CompareAbsolute:
+            return `If |${a}| < |${b}|, ${goToGamma}`;
+        case Operation.CompareEqual:
+            return `If ${a} ≠ ${b}, ${goToGamma}`;
+        case Operation.Output:
+            return `Print ${words} from ${c}${unit ? ` on ${unit}` : ""}`;
+        default:
+            return "";
+    }
+}
+
+/** What an instruction does, in a full sentence. */
 export function describe(instruction: Instruction): string {
     const a = cellName(instruction.alpha);
     const b = cellName(instruction.beta);
