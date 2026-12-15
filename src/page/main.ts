@@ -86,6 +86,17 @@ for (const choice of document.querySelectorAll<HTMLInputElement>("[name=speed]")
     });
 }
 
+// The Brightness slider dims the panel and the paper, for anyone who likes a darker page.
+const brightness = find<HTMLInputElement>("[name=brightness]");
+const setBrightness = (): void => {
+    document.documentElement.style.setProperty(
+        "--brightness",
+        String(Number(brightness.value) / 100),
+    );
+};
+brightness.addEventListener("input", setBrightness);
+setBrightness(); // A browser may have kept the slider where it was before a reload.
+
 /** While SEAC runs, show its memory this often. Any faster would only be a blur. */
 const MILLISECONDS_BETWEEN_VIEWS = 200;
 

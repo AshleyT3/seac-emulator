@@ -43,6 +43,9 @@
     --panel: #f1f0e8;
     --paper: #f7f3e4;
     --printed: #1c1f20;
+
+    /* Set by the Brightness slider: 1 is the panel and paper as they are. */
+    --brightness: 1;
 }
 
 * {
@@ -73,6 +76,11 @@ h1 {
     margin: 0;
     font-size: 1.9rem;
     font-weight: 600;
+}
+
+header nav {
+    display: flex;
+    gap: 1.2rem;
 }
 
 header p {
@@ -188,6 +196,11 @@ main {
 
 #panel .button:active .up {
     visibility: hidden;
+}
+
+#panel,
+.paper {
+    filter: brightness(var(--brightness));
 }
 
 /* ---- Below the panel ---- */
@@ -673,11 +686,13 @@ textarea {
     white-space: pre;
 }
 
-.volume {
+.volume,
+.brightness {
     white-space: nowrap;
 }
 
-.volume input {
+.volume input,
+.brightness input {
     width: 6rem;
     vertical-align: middle;
 }
