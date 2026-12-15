@@ -3,6 +3,7 @@
     "version": "0.1.0",
     "description": "eSEAC: an emulator of SEAC, the Standards Eastern Automatic Computer (1950-1964)",
     "private": true,
+    "license": "Apache-2.0",
     "type": "module",
     "scripts": {
         "start": "npm run build && node tools/serve.ts",

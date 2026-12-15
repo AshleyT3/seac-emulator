@@ -1,0 +1,25 @@
+eSEAC 2026
+Copyright 2008-2026 Ashley R. Thomas
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except for
+the files below.
+
+The IBM Plex fonts in site/fonts/ are under the SIL Open Font License,
+Version 1.1. Its text is in site/fonts/LICENSE.txt.
+
+These are work of the U.S. government, from the National Bureau of
+Standards, and so are in the public domain in the United States. The
+comments added to the programs are covered by the license above.
+
+- programs/kirsch-ai.txt and programs/kirsch-ai-1954-opponent.txt: Russell
+  A. Kirsch's coin toss program and his opponent for it, 1954-1956.
+- programs/decimal-and-binary.txt and programs/square-root.txt: SEAC
+  library routines, 1952-1953.
+- site/images/coin-toss/: Kirsch's papers for the coin toss program, and
+  his 1954 seminar paper.
+- tests/fixtures/kirsch-ai-automonitor.csv: copied from Kirsch's printout
+  of May 24, 1956.
+- site/images/photos/: photographs from NIST, except ashley-thomas.jpg.
+
+site/images/photos/ashley-thomas.jpg is a photograph of the author. It is
+not covered by the license above. All rights reserved.
