@@ -1,5 +1,6 @@
 /**
- * Make the website, in dist/: the page from site/, the programs, and the JavaScript.
+ * Make the website, in dist/: the page from site/, the programs, anything in extra/, and
+ * the JavaScript.
  *
  * Browsers cannot run TypeScript, so the types are erased and the result is tidied.
  * Nothing is bundled, renamed or squeezed, so each script in dist/ still reads like the
@@ -8,6 +9,7 @@
 
 import {
     cpSync,
+    existsSync,
     globSync,
     mkdirSync,
     readFileSync,
@@ -23,6 +25,11 @@ const config = JSON.parse(readFileSync(".prettierrc.json", "utf8"));
 rmSync("dist", { recursive: true, force: true });
 cpSync("site", "dist", { recursive: true });
 cpSync("programs", "dist/programs", { recursive: true });
+
+// Files that go on the website but not in the repo, such as large scanned manuals.
+if (existsSync("extra")) {
+    cpSync("extra", "dist", { recursive: true });
+}
 
 const sources = globSync("**/*.ts", { cwd: "src" });
 
