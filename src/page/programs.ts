@@ -33,6 +33,8 @@ export interface Step {
 export interface Program {
     title: string;
     about: string;
+    /** A page with more about the program, opened in its own tab. */
+    page?: { text: string; href: string };
     tapes: readonly Tape[];
     /** RUN-HALT goes on RUN for every program, so it is not listed. */
     settings: readonly Setting[];
@@ -67,6 +69,7 @@ export const PROGRAMS: readonly Program[] = [
     {
         title: "Coin toss game (Russell Kirsch, 1956)",
         about: "SEAC guesses your next coin toss, and learns from you as you play.",
+        page: { text: "Kirsch's own papers for it", href: "coin-toss.html" },
         tapes: [
             program("kirsch-ai.txt"),
             {
@@ -109,6 +112,7 @@ export const PROGRAMS: readonly Program[] = [
     {
         title: "Coin toss game against Kirsch's 1954 opponent",
         about: "SEAC plays against a routine made to beat it. The more SEAC learns, the more it loses.",
+        page: { text: "Kirsch's own papers for it", href: "coin-toss.html" },
         tapes: [
             program("kirsch-ai.txt"),
             {

@@ -161,6 +161,14 @@ export class Library {
         this.#text = new Map();
         this.#result.textContent = "";
         this.#about.textContent = program.about;
+        if (program.page !== undefined) {
+            // In its own tab, so that a running program is not lost.
+            const link = document.createElement("a");
+            link.href = program.page.href;
+            link.target = "_blank";
+            link.textContent = program.page.text;
+            this.#about.append(" ", link, ".");
+        }
 
         this.#tape.replaceChildren(
             ...program.tapes.map(({ name }) => new Option(name)),

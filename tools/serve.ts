@@ -13,6 +13,7 @@ const TYPES: Record<string, string> = {
     ".txt": "text/plain; charset=utf-8",
     ".gif": "image/gif",
     ".jpg": "image/jpeg",
+    ".png": "image/png",
     ".pdf": "application/pdf",
     ".woff2": "font/woff2",
 };
