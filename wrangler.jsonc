@@ -1,0 +1,16 @@
+// How Cloudflare serves the site: the files that `npm run build` puts in dist/, at
+// seacemulator.com and www.seacemulator.com only. The free workers.dev address and the
+// preview addresses are off, so the site has no other way in.
+{
+    "name": "seac-emulator",
+    "compatibility_date": "2026-12-14",
+    "assets": {
+        "directory": "./dist",
+    },
+    "routes": [
+        { "pattern": "seacemulator.com", "custom_domain": true },
+        { "pattern": "www.seacemulator.com", "custom_domain": true },
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+}
