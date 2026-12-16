@@ -30,13 +30,8 @@ export class TeletypeView {
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             try {
-                const wasBusy = this.#typist.busy;
+                // Enter types the word on the teletype, so it prints like any other.
                 teletype.type(keyboard.value);
-
-                // The visitor has typed this already.
-                if (!wasBusy) {
-                    this.#typist.finish();
-                }
                 keyboard.value = "";
                 problem.textContent = "";
             } catch {
