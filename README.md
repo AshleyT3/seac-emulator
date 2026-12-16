@@ -7,6 +7,8 @@ computer in the United States.
 It runs in a web browser, with SEAC's control panel, teletype and a few programs. So far it runs
 four-address programs. Three-address mode is next.
 
+📺 Video: [Run a 1950 Computer in Your Browser: SEAC and a 1954 Program That Learns](https://www.youtube.com/watch?v=k0zYXMqRMOk)
+
 ## Try it
 
 You need [Node.js](https://nodejs.org) 24 or later.
