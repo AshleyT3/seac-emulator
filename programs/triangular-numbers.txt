@@ -1,3 +1,9 @@
+; The first 100 triangular numbers. The nth triangular number is 1 + 2 + ... + n.
+;
+; The routine, its two input orders in cells 000-001, and the tape layout are the example
+; in "Instructions", by Ira C. Diehm, in the National Bureau of Standards' lecture notes
+; on SEAC.
+
 000: 000 000 008 001 READIN      ; read first tank which contains all reads.
 001: 000 000 010 008 READIN      ; read second tank to 10, jump to 8 to start. 
 002: 000 000 000 000 0           ; buffering, not relevant. 

@@ -52,3 +52,33 @@ file, and the parts only reach each other through the bus, as they did in the re
 The page is in `site/`, and its scripts are in `src/page/`. Start with
 [main.ts](src/page/main.ts), then [control-panel.ts](src/page/control-panel.ts). The page only
 watches the machine and works its switches. The machine does not know there is a page.
+
+## The programs
+
+These programs in `programs/` were written at the National Bureau of Standards as government
+work, so they are in the public domain. The top of each file says where it came from:
+
+| File | From |
+|---|---|
+| `kirsch-ai.txt`, `kirsch-ai-1954-opponent.txt` | Russell A. Kirsch's coin toss program and his opponent for it, 1954-1956 |
+| `triangular-numbers.txt` | The example routine in "Instructions", by Ira C. Diehm, in the Bureau's lecture notes on SEAC |
+| `decimal-and-binary.txt` | Two library routines by Frances R. Froberger, 1952 |
+| `square-root.txt` | Three library routines by J. H. Levin and Lambert S. Joel, 1952 and 1953 |
+
+The comments, the steps, and any loaders or cells marked as added were written for eSEAC, and so
+was `kirsch-ai-starting-values.txt`.
+
+## License
+
+Apache License 2.0: see LICENSE. NOTICE lists the files under other terms.
+
+## History
+
+The first SEAC Emulator was a Java applet, written from 2007 to 2015. Browsers no longer run
+applets, so this version was written from scratch in 2026.
+
+Some things came along from the applet: the pictures of the knobs, buttons, switches and lamps,
+two of the programs (Triangular Numbers and Kirsch's coin toss game), and the idea of building the
+emulator in the same parts as SEAC, joined by a bus.
+
+The applet's code is kept here: [the eSEAC applet, 2007-2015](https://github.com/AshleyT3/EseacApplet).
